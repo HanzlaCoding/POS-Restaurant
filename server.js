@@ -150,6 +150,21 @@ async function resolveStallAndTrial({ stallId, deviceId, phone, shopName }) {
     }
   }
 
+  // If admin explicitly locked the stall, always honor the lock immediately
+  if (stallDoc && stallDoc.license_status === 'expired') {
+    const expiredTs = stallDoc.license_expires_at
+      ? Math.min(new Date(stallDoc.license_expires_at).getTime(), now - 1000)
+      : (now - 1000);
+    return {
+      stall: stallDoc,
+      locked: true,
+      licenseStatus: 'expired',
+      trialStartDate: stallDoc.trial_start_date ? new Date(stallDoc.trial_start_date).getTime() : now,
+      licenseExpiryDate: expiredTs,
+      remainingDays: 0
+    };
+  }
+
   // Gather earliest trial_start_date across stall, hardware deviceId, and phone
   const candidates = [];
   if (stallDoc && stallDoc.trial_start_date) {
@@ -658,7 +673,12 @@ app.patch(['/api/stalls/:stallId', '/api/admin/stalls/:stallId'], async (req, re
 
     const body = req.body || {};
     const updateFields = {};
-    if (body.license_status) updateFields.license_status = body.license_status;
+    if (body.license_status) {
+      updateFields.license_status = body.license_status;
+      if (body.license_status === 'expired' && !body.license_expires_at) {
+        updateFields.license_expires_at = new Date(Date.now() - 1000);
+      }
+    }
     if (body.license_expires_at) updateFields.license_expires_at = new Date(body.license_expires_at);
     if (body.shop_name) updateFields.shop_name = body.shop_name;
     if (body.owner_phone !== undefined) updateFields.owner_phone = body.owner_phone;

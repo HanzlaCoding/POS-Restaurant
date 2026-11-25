@@ -2624,12 +2624,6 @@ async function syncAndVerifyServerTrial(stallIdOverride) {
   }
 
   try {
-    const now = Date.now();
-    // If locally activated with paid/lifetime key, sync to server first
-    if ((localData.licenseStatus === 'lifetime' || localData.licenseStatus === 'active') && localData.licenseExpiryDate > now) {
-      syncLicenseActivationToServer(localData);
-    }
-
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
 
