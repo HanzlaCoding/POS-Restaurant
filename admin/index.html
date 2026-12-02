@@ -124,13 +124,19 @@
             ☀️
           </button>
 
-          <!-- Refresh Data Button with Countdown -->
-          <button id="refreshDataBtn" onclick="fetchLiveFleetData(true)" title="Manual Refresh"
+          <!-- Refresh Data Button with Live 3s Countdown -->
+          <button id="refreshDataBtn" onclick="fetchLiveFleetData(true)" title="Manual Refresh (Auto-polls every 3s)"
             class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] active:scale-95 transition">
             <svg id="refreshSpinner" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
             </svg>
-            <span id="refreshTimerLabel">Refresh (<span id="autoTimerSec">60</span>s)</span>
+            <span id="refreshTimerLabel">Live (<span id="autoTimerSec">3</span>s)</span>
+          </button>
+
+          <!-- Clean Dummy Stalls Button -->
+          <button onclick="cleanupDummyStalls()" title="Remove auto-generated Student Burger / Test dummy stalls"
+            class="hidden md:flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 active:scale-95 transition">
+            <span>🧹 Clean Dummies</span>
           </button>
 
           <!-- MongoDB Schema Utility Pill -->
@@ -275,8 +281,8 @@
         <!-- Filter Chips -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 text-xs">
           <button class="filter-chip active px-3 py-1.5 rounded-lg font-black bg-[#FBBF24] text-[#09090B] border border-[#FBBF24]" data-filter="all" onclick="setTableFilter('all', this)">All</button>
-          <button class="filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]" data-filter="online" onclick="setTableFilter('online', this)">🟢 Online</button>
-          <button class="filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]" data-filter="offline" onclick="setTableFilter('offline', this)">⚪ Offline</button>
+          <button class="filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]" data-filter="online" onclick="setTableFilter('online', this)">🟢 App ON</button>
+          <button class="filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]" data-filter="offline" onclick="setTableFilter('offline', this)">⚫ App OFF</button>
           <button class="filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]" data-filter="trial" onclick="setTableFilter('trial', this)">🟡 Trial</button>
           <button class="filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]" data-filter="expired" onclick="setTableFilter('expired', this)">🔴 Expired</button>
         </div>

@@ -58,8 +58,31 @@ let stallsData = [];
 let syncLogsData = [];
 let currentFilter = 'all';
 let autoRefreshInterval = null;
-let autoRefreshCountdown = 60;
+const LIVE_REFRESH_SECONDS = 3;
+const ONLINE_TTL_MS = 25000;
+let autoRefreshCountdown = LIVE_REFRESH_SECONDS;
+let isFleetFetching = false;
+let serverTimeOffsetMs = 0;
 let selectedStallForJson = null;
+
+function isStallAppOn(stall, nowMs) {
+  if (!stall) return false;
+  const seenStr = stall.last_seen_at || stall.last_synced_at;
+  const seenMs = seenStr ? new Date(seenStr).getTime() : 0;
+  const explicitOn = stall.is_online === true || stall.app_status === 'on';
+  return explicitOn && seenMs > 0 && (nowMs - seenMs) <= ONLINE_TTL_MS;
+}
+
+function formatRelativeSeen(tsMs, nowMs) {
+  if (!tsMs) return 'Never';
+  const diffSec = Math.max(0, Math.round((nowMs - tsMs) / 1000));
+  if (diffSec < 5) return 'Just now';
+  if (diffSec < 60) return `${diffSec}s ago`;
+  const diffMin = Math.round(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.round(diffMin / 60);
+  return `${diffHr}h ago`;
+}
 
 // ============================================================================
 // 2. THEME SWITCHING & PERSISTENCE
@@ -166,33 +189,40 @@ function generateKeysForStallId(stallIdInput) {
 // 6. DATA FETCHING (MONGODB / VERCEL API)
 // ============================================================================
 async function fetchLiveFleetData(isManual = false) {
+  if (isFleetFetching && !isManual) return;
+  isFleetFetching = true;
   const spinner = document.getElementById('refreshSpinner');
-  if (spinner) spinner.classList.add('animate-spin');
+  if (spinner && isManual) spinner.classList.add('animate-spin');
 
   try {
     const res = await fetch(`${API_BASE_URL}/api/admin/fleet`, {
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store'
     });
 
     if (res.ok) {
       const data = await res.json();
+      if (typeof data.serverTime === 'number') {
+        serverTimeOffsetMs = data.serverTime - Date.now();
+      }
       stallsData = Array.isArray(data.stalls) ? data.stalls : [];
       syncLogsData = Array.isArray(data.syncLogs) ? data.syncLogs : [];
     }
 
     renderGlobalMetrics();
     renderStallsTable();
-    autoRefreshCountdown = 60;
+    autoRefreshCountdown = LIVE_REFRESH_SECONDS;
 
     if (isManual) {
       showToast('Live fleet data refreshed from MongoDB!', '✅');
     }
   } catch (err) {
     console.error('Fetch error:', err);
-    showToast('Network error syncing with MongoDB API', '⚠️');
+    if (isManual) showToast('Network error syncing with MongoDB API', '⚠️');
   } finally {
+    isFleetFetching = false;
     if (spinner) {
-      setTimeout(() => spinner.classList.remove('animate-spin'), 400);
+      setTimeout(() => spinner.classList.remove('animate-spin'), 350);
     }
   }
 }
@@ -201,14 +231,12 @@ async function fetchLiveFleetData(isManual = false) {
 // 7. RENDER KPI SUMMARY METRICS
 // ============================================================================
 function renderGlobalMetrics() {
-  const now = Date.now();
+  const now = Date.now() + serverTimeOffsetMs;
   let onlineCount = 0;
   let offlineCount = 0;
 
   stallsData.forEach(st => {
-    const lastSync = st.last_synced_at ? new Date(st.last_synced_at).getTime() : 0;
-    const diffMinutes = (now - lastSync) / 60000;
-    if (diffMinutes <= 10) {
+    if (isStallAppOn(st, now)) {
       onlineCount++;
     } else {
       offlineCount++;
@@ -285,7 +313,7 @@ function renderStallsTable() {
   if (!tbody) return;
   const searchInput = document.getElementById('stallSearchInput');
   const searchQuery = (searchInput ? searchInput.value : '').trim().toLowerCase();
-  const now = Date.now();
+  const now = Date.now() + serverTimeOffsetMs;
 
   let filtered = stallsData.filter(stall => {
     const stallId = (stall.stall_id || '').toLowerCase();
@@ -295,8 +323,7 @@ function renderStallsTable() {
     const matchesSearch = !searchQuery || stallId.includes(searchQuery) || shopName.includes(searchQuery) || phone.includes(searchQuery);
     if (!matchesSearch) return false;
 
-    const lastSync = stall.last_synced_at ? new Date(stall.last_synced_at).getTime() : 0;
-    const isOnline = (now - lastSync) <= 10 * 60000;
+    const isOnline = isStallAppOn(stall, now);
     const status = (stall.license_status || 'trial').toLowerCase();
 
     if (currentFilter === 'online') return isOnline;
@@ -327,11 +354,10 @@ function renderStallsTable() {
   });
 
   tbody.innerHTML = filtered.map(stall => {
-    const lastSync = stall.last_synced_at ? new Date(stall.last_synced_at).getTime() : 0;
-    const diffMin = Math.round((now - lastSync) / 60000);
-    const isOnline = diffMin <= 10;
-    
-    const relativeTime = diffMin < 1 ? 'Just now' : diffMin < 60 ? `${diffMin}m ago` : `${Math.round(diffMin / 60)}h ago`;
+    const isOnline = isStallAppOn(stall, now);
+    const lastSeenStr = isOnline ? (stall.last_seen_at || stall.last_synced_at) : (stall.last_off_at || stall.last_seen_at || stall.last_synced_at);
+    const lastSeenMs = lastSeenStr ? new Date(lastSeenStr).getTime() : 0;
+    const relativeTime = formatRelativeSeen(lastSeenMs, now);
     const log = logsByStall[stall.stall_id] || {};
 
     const grossSales = Number(log.total_sales || 0);
@@ -382,21 +408,21 @@ function renderStallsTable() {
           ` : `<span class="text-[var(--text-muted)] opacity-50 font-mono text-xs">--</span>`}
         </td>
 
-        <!-- Heartbeat Status -->
+        <!-- Heartbeat Status (Instant App ON / OFF) -->
         <td class="py-3.5 px-4 whitespace-nowrap">
           ${isOnline ? `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-xs font-semibold">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
               <span class="relative flex h-2 w-2">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
-              <span>Online</span>
-              <span class="text-[10px] opacity-75">(${relativeTime})</span>
+              <span>APP ON</span>
+              <span class="text-[10px] opacity-80">(${relativeTime})</span>
             </div>
           ` : `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] border border-[var(--border-subtle)] text-xs font-medium">
-              <span class="h-2 w-2 rounded-full bg-zinc-500 inline-block"></span>
-              <span>Offline</span>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 text-xs font-semibold">
+              <span class="h-2 w-2 rounded-full bg-red-500 inline-block"></span>
+              <span>APP OFF</span>
               <span class="text-[10px] opacity-75">(${relativeTime})</span>
             </div>
           `}
@@ -437,6 +463,10 @@ function renderStallsTable() {
             <button onclick="viewStallJson('${escapeHtml(stall.stall_id)}')" title="View Synced JSON"
               class="px-2.5 py-1 rounded-lg bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-semibold transition">
               📄 JSON
+            </button>
+            <button onclick="deleteStall('${escapeHtml(stall.stall_id)}')" title="Delete Stall from MongoDB"
+              class="px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-xs font-bold transition">
+              🗑️
             </button>
           </div>
         </td>
@@ -506,6 +536,42 @@ async function lockStallLicense(stallId) {
     }
   } catch (e) {
     showToast('Network error locking stall', '⚠️');
+  }
+}
+
+async function deleteStall(stallId) {
+  if (!confirm(`Delete stall ${stallId} and all its logs from MongoDB?`)) return;
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/stalls/${encodeURIComponent(stallId)}`, {
+      method: 'DELETE'
+    });
+    if (res.ok) {
+      showToast(`Deleted stall ${stallId} from MongoDB`, '🗑️');
+      fetchLiveFleetData();
+    } else {
+      showToast('Failed to delete stall', '❌');
+    }
+  } catch (e) {
+    showToast('Network error deleting stall', '⚠️');
+  }
+}
+
+async function cleanupDummyStalls() {
+  if (!confirm('Remove all auto-generated dummy stalls (Student Burger / Test Burger with 0 orders) from MongoDB?')) return;
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/admin/cleanup-dummies`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      showToast(`Removed ${data.removedCount || 0} dummy stalls!`, '🧹');
+      fetchLiveFleetData();
+    } else {
+      showToast('Failed to clean dummy stalls', '❌');
+    }
+  } catch (e) {
+    showToast('Network error cleaning dummy stalls', '⚠️');
   }
 }
 
@@ -731,14 +797,18 @@ function initDashboard() {
   fetchLiveFleetData();
 
   clearInterval(autoRefreshInterval);
-  autoRefreshCountdown = 60;
+  autoRefreshCountdown = LIVE_REFRESH_SECONDS;
+  const initSecEl = document.getElementById('autoTimerSec');
+  if (initSecEl) initSecEl.textContent = autoRefreshCountdown;
+
   autoRefreshInterval = setInterval(() => {
+    if (document.visibilityState === 'hidden') return;
     autoRefreshCountdown--;
     const timerSecEl = document.getElementById('autoTimerSec');
-    if (timerSecEl) timerSecEl.textContent = autoRefreshCountdown;
+    if (timerSecEl) timerSecEl.textContent = Math.max(0, autoRefreshCountdown);
 
     if (autoRefreshCountdown <= 0) {
-      autoRefreshCountdown = 60;
+      autoRefreshCountdown = LIVE_REFRESH_SECONDS;
       fetchLiveFleetData();
     }
   }, 1000);

@@ -24,6 +24,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 const LIFETIME_EXPIRY_TS = 4102444800000; // Jan 1, 2100
+const ONLINE_TTL_MS = 25 * 1000; // 25s presence TTL (heartbeat every 10s + instant off beacon)
 
 // Permissive CORS for Capacitor Android APK (https://localhost / capacitor://localhost) & Web
 app.use(cors({
@@ -33,6 +34,7 @@ app.use(cors({
 }));
 app.options('*', cors());
 app.use(express.json({ limit: '5mb' }));
+app.use(express.text({ type: 'text/plain', limit: '1mb' }));
 
 // ============================================================================
 // 1. SERVERLESS MONGODB CONNECTION CACHING
@@ -78,6 +80,10 @@ const StallSchema = new mongoose.Schema({
   license_expires_at: { type: Date, default: null },
   menu_items: { type: Array, default: [] },
   shop_config: { type: Object, default: {} },
+  is_online: { type: Boolean, default: false },
+  app_status: { type: String, enum: ['on', 'off'], default: 'off' },
+  last_seen_at: { type: Date, default: null },
+  last_off_at: { type: Date, default: null },
   last_synced_at: { type: Date, default: Date.now },
   app_version: { type: String, default: 'v0.8' },
   created_at: { type: Date, default: Date.now }
@@ -115,10 +121,26 @@ const StallSyncLog = mongoose.models.StallSyncLog || mongoose.model('StallSyncLo
 // 3. CORE TRIAL & AUTH RESOLUTION LOGIC
 // ============================================================================
 function normalizePhone(raw) {
-  return String(raw || '').replace(/\D/g, '').trim();
+  const digits = String(raw || '').replace(/\D/g, '').trim();
+  if (digits === '03001234567' || digits === '923001234567') return '';
+  return digits;
 }
 
-async function resolveStallAndTrial({ stallId, deviceId, phone, shopName }) {
+function enrichStallPresence(stall, nowMs = Date.now()) {
+  if (!stall) return stall;
+  const seenAt = stall.last_seen_at
+    ? new Date(stall.last_seen_at).getTime()
+    : (stall.last_synced_at ? new Date(stall.last_synced_at).getTime() : 0);
+  const explicitlyOn = stall.is_online === true || stall.app_status === 'on';
+  const liveOn = explicitlyOn && seenAt > 0 && (nowMs - seenAt) <= ONLINE_TTL_MS;
+  return {
+    ...stall,
+    is_online: liveOn,
+    app_status: liveOn ? 'on' : 'off'
+  };
+}
+
+async function resolveStallAndTrial({ stallId, deviceId, phone, shopName, createIfMissing = false }) {
   const cleanStallId = String(stallId || '').trim().toUpperCase();
   const cleanDeviceId = String(deviceId || '').trim();
   const cleanPhone = normalizePhone(phone);
@@ -215,14 +237,17 @@ async function resolveStallAndTrial({ stallId, deviceId, phone, shopName }) {
     );
   }
 
-  // Upsert stall document
+  // Upsert stall document only if it already exists or caller explicitly logged in
   let updatedStall = stallDoc;
-  if (cleanStallId) {
+  if (cleanStallId && (stallDoc || createIfMissing)) {
     const setFields = {
       trial_start_date: trialStartDateObj,
       license_status: licenseStatus,
       license_expires_at: new Date(expiryMs),
-      last_synced_at: new Date()
+      last_synced_at: new Date(),
+      last_seen_at: new Date(),
+      is_online: true,
+      app_status: 'on'
     };
     if (cleanDeviceId) setFields.device_id = cleanDeviceId;
     if (cleanPhone && (!stallDoc || !stallDoc.owner_phone)) setFields.owner_phone = phone;
@@ -237,7 +262,7 @@ async function resolveStallAndTrial({ stallId, deviceId, phone, shopName }) {
         },
         $set: setFields
       },
-      { upsert: true, new: true }
+      { upsert: Boolean(createIfMissing), new: true }
     );
   }
 
@@ -290,11 +315,13 @@ app.post('/api/auth/verify', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'stallId or deviceId is required' });
     }
 
+    const isExplicitLogin = typeof pin === 'string' && pin.trim().length > 0;
     const result = await resolveStallAndTrial({
       stallId: resolvedStallId,
       deviceId: resolvedDeviceId,
       phone: resolvedPhone,
-      shopName: resolvedShopName
+      shopName: resolvedShopName,
+      createIfMissing: isExplicitLogin
     });
 
     const stall = result.stall;
@@ -449,43 +476,64 @@ app.get('/api/backup/menu', async (req, res) => {
   }
 });
 
-// POS Heartbeat
-app.post('/api/stalls/heartbeat', async (req, res) => {
+// POS Instant Presence & Heartbeat (ON / OFF) — never creates phantom dummy stalls
+async function handlePresenceUpdate(req, res) {
   try {
     await connectDB();
-    const { stall_id, stallId, shop_name, shopName, app_version, device_id } = req.body || {};
-    const cleanStallId = String(stall_id || stallId || '').trim().toUpperCase();
+    let body = req.body;
+    if (typeof body === 'string') {
+      try { body = JSON.parse(body); } catch (e) { body = {}; }
+    }
+    body = body || {};
+
+    const cleanStallId = String(body.stall_id || body.stallId || '').trim().toUpperCase();
     if (!cleanStallId) {
       return res.status(400).json({ ok: false, error: 'stall_id is required' });
     }
 
-    const update = {
-      last_synced_at: new Date(),
-      app_version: app_version || 'v0.8'
-    };
-    if (shop_name || shopName) update.shop_name = shop_name || shopName;
-    if (device_id) update.device_id = device_id;
+    const rawStatus = String(body.status || body.app_status || '').toLowerCase();
+    const isGoingOff = body.is_online === false || rawStatus === 'off' || rawStatus === 'offline';
+    const now = new Date();
 
-    await Stall.findOneAndUpdate(
+    const update = isGoingOff
+      ? {
+          is_online: false,
+          app_status: 'off',
+          last_off_at: now
+        }
+      : {
+          is_online: true,
+          app_status: 'on',
+          last_seen_at: now,
+          last_synced_at: now,
+          app_version: body.app_version || 'v0.8'
+        };
+
+    if (!isGoingOff && (body.shop_name || body.shopName)) {
+      update.shop_name = body.shop_name || body.shopName;
+    }
+    if (body.device_id || body.deviceId) {
+      update.device_id = body.device_id || body.deviceId;
+    }
+
+    const updated = await Stall.findOneAndUpdate(
       { stall_id: cleanStallId },
-      {
-        $setOnInsert: {
-          stall_id: cleanStallId,
-          trial_start_date: new Date(),
-          license_status: 'trial',
-          license_expires_at: new Date(Date.now() + SEVEN_DAYS_MS),
-          created_at: new Date()
-        },
-        $set: update
-      },
-      { upsert: true }
+      { $set: update },
+      { new: true }
     );
 
-    return res.json({ ok: true });
+    return res.json({
+      ok: true,
+      found: Boolean(updated),
+      is_online: updated ? updated.is_online : false,
+      app_status: updated ? updated.app_status : 'off'
+    });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
   }
-});
+}
+
+app.post(['/api/stalls/heartbeat', '/api/stalls/presence'], handlePresenceUpdate);
 
 // POS Sync Batch (Orders + Expenses)
 app.post('/api/stalls/sync', async (req, res) => {
@@ -500,19 +548,14 @@ app.post('/api/stalls/sync', async (req, res) => {
     await Stall.findOneAndUpdate(
       { stall_id: cleanStallId },
       {
-        $setOnInsert: {
-          stall_id: cleanStallId,
-          trial_start_date: new Date(),
-          license_status: 'trial',
-          license_expires_at: new Date(Date.now() + SEVEN_DAYS_MS),
-          created_at: new Date()
-        },
         $set: {
           shop_name: payload.shop_name || 'Student Burger',
+          is_online: true,
+          app_status: 'on',
+          last_seen_at: new Date(),
           last_synced_at: new Date()
         }
-      },
-      { upsert: true }
+      }
     );
 
     const logDoc = await StallSyncLog.create({
@@ -581,11 +624,13 @@ app.post('/api/license/activate', async (req, res) => {
 app.get('/api/admin/fleet', async (req, res) => {
   try {
     await connectDB();
-    const [stalls, syncLogs] = await Promise.all([
-      Stall.find({}).sort({ last_synced_at: -1 }).lean(),
+    const nowMs = Date.now();
+    const [rawStalls, syncLogs] = await Promise.all([
+      Stall.find({}).sort({ last_seen_at: -1, last_synced_at: -1 }).lean(),
       StallSyncLog.find({}).sort({ created_at: -1 }).limit(500).lean()
     ]);
-    return res.json({ ok: true, stalls, syncLogs });
+    const stalls = rawStalls.map((s) => enrichStallPresence(s, nowMs));
+    return res.json({ ok: true, serverTime: nowMs, stalls, syncLogs });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
   }
@@ -595,12 +640,13 @@ app.get('/api/admin/fleet', async (req, res) => {
 app.get('/api/stalls', async (req, res) => {
   try {
     await connectDB();
+    const nowMs = Date.now();
     const filter = {};
     if (req.query.stall_id) {
       filter.stall_id = String(req.query.stall_id).replace(/^eq\./, '').trim().toUpperCase();
     }
-    const stalls = await Stall.find(filter).sort({ last_synced_at: -1 }).lean();
-    return res.json(stalls);
+    const rawStalls = await Stall.find(filter).sort({ last_seen_at: -1, last_synced_at: -1 }).lean();
+    return res.json(rawStalls.map((s) => enrichStallPresence(s, nowMs)));
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
   }
@@ -696,6 +742,59 @@ app.patch(['/api/stalls/:stallId', '/api/admin/stalls/:stallId'], async (req, re
       return res.status(404).json({ ok: false, message: 'Stall not found' });
     }
     return res.json({ ok: true, stall });
+  } catch (err) {
+    return res.status(500).json({ ok: false, message: err.message });
+  }
+});
+
+// Delete a single stall & its sync logs (Admin Portal)
+app.delete(['/api/stalls/:stallId', '/api/admin/stalls/:stallId'], async (req, res) => {
+  try {
+    await connectDB();
+    const cleanStallId = String(req.params.stallId || '').trim().toUpperCase();
+    if (!cleanStallId) {
+      return res.status(400).json({ ok: false, message: 'stallId param is required' });
+    }
+    const deleted = await Stall.findOneAndDelete({ stall_id: cleanStallId });
+    await StallSyncLog.deleteMany({ stall_id: cleanStallId });
+    if (!deleted) {
+      return res.status(404).json({ ok: false, message: 'Stall not found' });
+    }
+    return res.json({ ok: true, deleted: cleanStallId });
+  } catch (err) {
+    return res.status(500).json({ ok: false, message: err.message });
+  }
+});
+
+// Bulk-remove dummy/auto-generated stalls with default names and zero synced orders
+app.post('/api/admin/cleanup-dummies', async (req, res) => {
+  try {
+    await connectDB();
+    const activeLogs = await StallSyncLog.aggregate([
+      { $group: { _id: '$stall_id', orders: { $sum: '$orders_count' } } }
+    ]);
+    const stallsWithOrders = new Set(
+      activeLogs.filter((r) => (r.orders || 0) > 0).map((r) => r._id)
+    );
+
+    const candidates = await Stall.find({
+      $or: [
+        { shop_name: { $in: ['Student Burger', 'Test Burger', 'BiteDash Stall', ''] } },
+        { owner_phone: '0300-1234567' },
+        { owner_phone: '03001234567' }
+      ]
+    }).lean();
+
+    const idsToDelete = candidates
+      .filter((s) => !stallsWithOrders.has(s.stall_id) || s.shop_name === 'Test Burger')
+      .map((s) => s.stall_id);
+
+    if (idsToDelete.length > 0) {
+      await Stall.deleteMany({ stall_id: { $in: idsToDelete } });
+      await StallSyncLog.deleteMany({ stall_id: { $in: idsToDelete } });
+    }
+
+    return res.json({ ok: true, removedCount: idsToDelete.length, removedIds: idsToDelete });
   } catch (err) {
     return res.status(500).json({ ok: false, message: err.message });
   }

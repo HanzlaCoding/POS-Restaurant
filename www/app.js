@@ -292,7 +292,7 @@ function initLoginSessionAndRBAC() {
       loginOverlay.classList.remove('hidden');
       const codeInput = document.getElementById('loginShopCodeInput');
       if (codeInput) {
-        codeInput.value = localStorage.getItem('bitedash_stall_id') || 'BD-5694';
+        codeInput.value = localStorage.getItem('bitedash_stall_id') || '';
         setTimeout(() => codeInput.focus(), 100);
       }
     }
@@ -449,6 +449,7 @@ async function handleLoginGatewaySubmit() {
 
 function logoutSession() {
   if (confirm('Logout & Switch Shop? Current session will be closed.')) {
+    sendAppPresence(false, true);
     localStorage.removeItem(SESSION_STORAGE_KEY);
     closeSettingsModal();
     const loginOverlay = document.getElementById('loginGatewayOverlay');
@@ -2614,7 +2615,8 @@ async function syncLicenseActivationToServer(updated) {
 }
 
 async function syncAndVerifyServerTrial(stallIdOverride) {
-  const stallId = stallIdOverride || getOrCreateStallId();
+  const activeSession = getActiveSession();
+  const stallId = stallIdOverride || (activeSession && activeSession.stallId) || '';
   const deviceId = await getPersistentDeviceId();
   const localData = getLicenseData();
 
@@ -2633,7 +2635,7 @@ async function syncAndVerifyServerTrial(stallIdOverride) {
       body: JSON.stringify({
         stallId,
         deviceId,
-        phone: (shopConfig && shopConfig.phone) ? shopConfig.phone : '',
+        phone: (shopConfig && shopConfig.phone && shopConfig.phone !== DEFAULT_SHOP_CONFIG.phone) ? shopConfig.phone : '',
         shopName: (shopConfig && shopConfig.shopName) ? shopConfig.shopName : 'Student Burger'
       }),
       signal: controller ? controller.signal : undefined
@@ -2646,7 +2648,7 @@ async function syncAndVerifyServerTrial(stallIdOverride) {
       if (data && data.ok && typeof data.licenseExpiryDate === 'number') {
         const status = data.licenseStatus || (data.locked ? 'expired' : 'trial');
         const updated = {
-          stallId,
+          stallId: stallId || localData.stallId,
           deviceId,
           trialStartDate: typeof data.trialStartDate === 'number' ? data.trialStartDate : localData.trialStartDate,
           licenseExpiryDate: data.licenseExpiryDate,
@@ -2973,29 +2975,51 @@ function markBatchAsSynced(syncedIdsSet) {
 }
 
 // ============================================================================
-// 12.5. LIGHTWEIGHT STALL HEARTBEAT ENGINE (KEEPS POS "ONLINE" IN ADMIN)
+// 12.5. INSTANT APP PRESENCE (ON / OFF) & HEARTBEAT ENGINE
 // ============================================================================
-async function sendStallHeartbeat() {
-  if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+const PRESENCE_HEARTBEAT_INTERVAL_MS = 10 * 1000; // 10s fast presence ping while open
+
+function sendAppPresence(isOn = true, useBeacon = false) {
   try {
-    const stallId = getOrCreateStallId();
-    const shopName = (shopConfig && shopConfig.shopName) ? shopConfig.shopName : 'Student Burger';
-    const deviceId = localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '';
-    await fetch(`${API_BASE_URL}/api/stalls/heartbeat`, {
+    const session = getActiveSession();
+    const stallId = session && session.stallId ? session.stallId : '';
+    if (!stallId) return; // Never register anonymous unauthenticated sessions as stalls
+
+    if (isOn && typeof navigator !== 'undefined' && !navigator.onLine) return;
+
+    const payload = {
+      stall_id: stallId,
+      shop_name: (shopConfig && shopConfig.shopName) ? shopConfig.shopName : 'Student Burger',
+      device_id: localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '',
+      is_online: Boolean(isOn),
+      app_status: isOn ? 'on' : 'off',
+      app_version: 'v0.8'
+    };
+
+    const url = `${API_BASE_URL}/api/stalls/presence`;
+    const jsonStr = JSON.stringify(payload);
+
+    if (useBeacon && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([jsonStr], { type: 'text/plain;charset=UTF-8' });
+      const queued = navigator.sendBeacon(url, blob);
+      if (queued) return;
+    }
+
+    fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        stall_id: stallId,
-        shop_name: shopName,
-        device_id: deviceId,
-        app_version: 'v0.8'
-      }),
+      body: jsonStr,
       keepalive: true
     }).catch(() => null);
   } catch (e) {
     // Silent fail
   }
 }
+
+async function sendStallHeartbeat() {
+  sendAppPresence(true, false);
+}
+window.sendAppPresence = sendAppPresence;
 window.sendStallHeartbeat = sendStallHeartbeat;
 
 async function syncToCloud() {
@@ -3004,9 +3028,14 @@ async function syncToCloud() {
     return false;
   }
 
+  const session = getActiveSession();
+  if (!session || !session.stallId) {
+    return false;
+  }
+
   const batch = collectPendingSyncBatch();
   if (batch.orders.length === 0 && batch.expenses.length === 0) {
-    sendStallHeartbeat();
+    sendAppPresence(true, false);
     return true;
   }
 
@@ -3015,7 +3044,7 @@ async function syncToCloud() {
   const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
 
   try {
-    const stallId = getOrCreateStallId();
+    const stallId = session.stallId;
     const shopName = (shopConfig && shopConfig.shopName) ? shopConfig.shopName : 'Student Burger';
 
     let cashSales = 0;
@@ -3083,11 +3112,48 @@ function scheduleDebouncedCloudSync(delayMs = 2000) {
   }, delayMs);
 }
 
-// Window online trigger
+// Window online/offline & instant visibility presence triggers
 window.addEventListener('online', () => {
+  sendAppPresence(true, false);
   syncAndVerifyServerTrial();
   syncToCloud();
 });
+
+window.addEventListener('offline', () => {
+  sendAppPresence(false, true);
+});
+
+window.addEventListener('focus', () => {
+  sendAppPresence(true, false);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    sendAppPresence(false, true);
+  } else if (document.visibilityState === 'visible') {
+    sendAppPresence(true, false);
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  sendAppPresence(false, true);
+});
+
+window.addEventListener('beforeunload', () => {
+  sendAppPresence(false, true);
+});
+
+if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.addListener === 'function') {
+  try {
+    window.Capacitor.Plugins.App.addListener('appStateChange', (state) => {
+      if (state && state.isActive) {
+        sendAppPresence(true, false);
+      } else {
+        sendAppPresence(false, true);
+      }
+    });
+  } catch (e) {}
+}
 
 // Periodic 5-minute interval check
 setInterval(() => {
@@ -3666,7 +3732,6 @@ window.addEventListener('keydown', (e) => {
 // ============================================================================
 window.addEventListener('load', async () => {
   loadPersistedState();
-  getOrCreateStallId();
   loadSyncQueue();
   initLoginSessionAndRBAC();
   enforceLicenseLockUI();
@@ -3675,9 +3740,15 @@ window.addEventListener('load', async () => {
   document.getElementById('customerInput').value = state.customer || '';
   renderMenu();
   updateUI();
-  sendStallHeartbeat();
-  syncToCloud();
-  setInterval(sendStallHeartbeat, 120000);
+  if (getActiveSession()) {
+    sendAppPresence(true, false);
+    syncToCloud();
+  }
+  setInterval(() => {
+    if (document.visibilityState !== 'hidden' && getActiveSession()) {
+      sendAppPresence(true, false);
+    }
+  }, PRESENCE_HEARTBEAT_INTERVAL_MS);
   await syncPrinterStatusFromBridge();
 
   // Silent background Bluetooth auto-reconnect on window.load
