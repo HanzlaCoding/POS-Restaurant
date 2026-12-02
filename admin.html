@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BiteDash Control • Enterprise POS Fleet Commander</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <title>BiteDash • Admin</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23111113%22/><path d=%22M56 18L28 56h20l-4 26 28-38H52l4-26z%22 fill=%22%2310B981%22/></svg>">
 
   <!-- Immediate Theme Initializer (Zero Flash) -->
   <script>
@@ -38,8 +38,7 @@
             'accent-red': 'var(--accent-red)'
           },
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-            mono: ['JetBrains Mono', 'Fira Code', 'SFMono-Regular', 'Consolas', 'monospace']
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
           }
         }
       }
@@ -47,128 +46,129 @@
   </script>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-    /* ==========================================================================
-       BiteDash Control Admin Design System - Theme Variables
-       ========================================================================== */
+/* ==========================================================================
+   BiteDash Admin • Minimal Inter Design System
+   ========================================================================== */
 
-    /* Dark Theme (DEFAULT) */
-    :root, [data-theme="dark"], .dark {
-      --bg-canvas: #09090B;
-      --bg-surface: #121214;
-      --bg-surface-elevated: #18181B;
-      --border-subtle: #27272A;
-      --text-primary: #FFFFFF;
-      --text-muted: #A1A1AA;
-      --accent-amber: #FBBF24;
-      --accent-emerald: #10B981;
-      --accent-red: #EF4444;
-      color-scheme: dark;
-    }
+:root, [data-theme="dark"], .dark {
+  --bg-canvas: #09090B;
+  --bg-surface: #111113;
+  --bg-surface-elevated: #18181B;
+  --border-subtle: #27272A;
+  --text-primary: #FAFAFA;
+  --text-muted: #A1A1AA;
+  --accent-amber: #F59E0B;
+  --accent-emerald: #10B981;
+  --accent-red: #EF4444;
+  color-scheme: dark;
+}
 
-    /* Light Theme */
-    [data-theme="light"], .light {
-      --bg-canvas: #F4F4F5;
-      --bg-surface: #FFFFFF;
-      --bg-surface-elevated: #E4E4E7;
-      --border-subtle: #E4E4E7;
-      --text-primary: #09090B;
-      --text-muted: #71717A;
-      --accent-amber: #D97706;
-      --accent-emerald: #059669;
-      --accent-red: #DC2626;
-      color-scheme: light;
-    }
+[data-theme="light"], .light {
+  --bg-canvas: #FAFAFA;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F4F4F5;
+  --border-subtle: #E4E4E7;
+  --text-primary: #09090B;
+  --text-muted: #52525B;
+  --accent-amber: #D97706;
+  --accent-emerald: #059669;
+  --accent-red: #DC2626;
+  color-scheme: light;
+}
 
-    /* Base Body & Layout */
-    body {
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
-      margin: 0;
-      padding: 0;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
+html, body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
 
-    .font-mono-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-feature-settings: 'tnum' on, 'lnum' on;
-    }
+.font-mono-num {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
 
-    /* Custom Webkit Scrollbars */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: var(--bg-canvas);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: var(--border-subtle);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--text-muted);
-    }
+button, [role="button"], select, a {
+  cursor: pointer;
+}
 
-    /* Smooth transition for theme switching */
-    body, header, main, div, section, table, tr, td, th, button, input, select, pre {
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent-emerald);
+  outline-offset: 2px;
+}
 
-    /* Live Pulse Animation */
-    @keyframes livePulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(1.15); }
-    }
-    .animate-live-pulse {
-      animation: livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
 
-    /* Filter Chips Base */
-    .filter-chip {
-      transition: all 0.15s ease-in-out;
-    }
-    .filter-chip.active {
-      background-color: #FBBF24 !important;
-      color: #09090B !important;
-      border-color: #FBBF24 !important;
-      font-weight: 800 !important;
-    }
+body, header, main, div, section, table, tr, td, th, button, input, select, pre {
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.filter-chip {
+  transition: all 0.15s ease;
+}
+.filter-chip.active {
+  background-color: var(--text-primary) !important;
+  color: var(--bg-canvas) !important;
+  border-color: var(--text-primary) !important;
+  font-weight: 600 !important;
+}
+
   </style>
 </head>
 
-<body class="bg-[var(--bg-canvas)] text-[var(--text-primary)] min-h-screen antialiased selection:bg-[#FBBF24] selection:text-black">
+<body class="bg-[var(--bg-canvas)] text-[var(--text-primary)] min-h-screen antialiased selection:bg-emerald-500 selection:text-black">
 
   <!-- ====================================================================== -->
   <!-- 1. AUTHENTICATION GATE (PIN 9999 REQUIRED)                             -->
   <!-- ====================================================================== -->
-  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-canvas)]/95 backdrop-blur-md p-4 transition-all duration-300">
-    <div class="w-full max-w-sm rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-2xl flex flex-col items-center text-center">
-      <div class="h-16 w-16 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-3xl shadow-inner mb-4 text-amber-400">
-        ⚡
+  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-canvas)]/95 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-2xl flex flex-col items-center text-center">
+      <div class="h-12 w-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
       </div>
-      <h1 class="text-xl font-black tracking-tight text-[var(--text-primary)]">BiteDash Control</h1>
-      <p class="text-xs text-[var(--text-muted)] mt-1 mb-6">Enter Master PIN to Access Enterprise Dashboard</p>
+      <h1 class="text-lg font-semibold tracking-tight text-[var(--text-primary)]">BiteDash Admin</h1>
+      <p class="text-xs text-[var(--text-muted)] mt-1 mb-6">Enter your 4-digit PIN to continue</p>
 
       <form id="authForm" class="w-full space-y-4" onsubmit="event.preventDefault(); verifyPin();">
-        <div class="relative">
-          <input type="password" id="authPinInput" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="off" autofocus
-            class="w-full text-center tracking-[0.75em] text-2xl font-mono font-black bg-[var(--bg-canvas)] border-2 border-[var(--border-subtle)] focus:border-amber-400 focus:ring-4 focus:ring-amber-400/20 rounded-2xl py-3.5 px-4 text-amber-400 outline-none transition placeholder-[var(--text-muted)]">
-        </div>
+        <input type="password" id="authPinInput" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="off" autofocus
+          class="w-full text-center tracking-[0.65em] text-xl font-semibold tabular-nums bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:border-emerald-500 rounded-xl py-3 px-4 text-[var(--text-primary)] outline-none transition placeholder-[var(--text-muted)]">
 
-        <div id="authErrorMsg" class="text-xs font-semibold text-red-500 min-h-[1.25rem]"></div>
+        <div id="authErrorMsg" class="text-xs font-medium text-red-500 min-h-[1rem]"></div>
 
         <button type="submit" id="authSubmitBtn"
-          class="w-full py-3.5 px-4 rounded-xl font-black bg-[#10B981] hover:bg-emerald-400 text-black shadow-lg shadow-emerald-500/20 active:scale-95 transition-all text-sm flex items-center justify-center gap-2">
-          <span>Unlock Command Center</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          class="w-full py-2.5 px-4 rounded-xl font-medium bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 active:scale-[0.99] transition text-sm">
+          Unlock
         </button>
 
-        <p class="text-[11px] text-[var(--text-muted)]">Default PIN: <span class="font-mono text-amber-400 font-bold">9999</span></p>
+        <p class="text-[11px] text-[var(--text-muted)]">Default PIN: 9999</p>
       </form>
     </div>
   </div>
@@ -178,177 +178,128 @@
   <!-- ====================================================================== -->
   <div id="mainPortal" class="hidden flex flex-col min-h-screen">
 
-    <!-- Top Navigation Bar (Height: 58px) -->
-    <header class="sticky top-0 z-40 h-[58px] border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
-      <div class="max-w-[1500px] mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-3">
+    <!-- Minimal Top Navigation Bar -->
+    <header class="sticky top-0 z-40 h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-3">
         
-        <!-- Left Side: Brand, Enterprise Pill & Live Beacon -->
+        <!-- Left Side: Brand & Live Presence Pill -->
         <div class="flex items-center gap-3">
-          <!-- Amber rounded badge with lightning bolt -->
-          <div class="h-9 w-9 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-400 text-lg font-black shadow-inner">
-            ⚡
+          <div class="h-8 w-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-base font-black text-[var(--text-primary)] tracking-tight">BiteDash Control</span>
-              <span class="font-mono text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] border border-[var(--border-subtle)]">ENTERPRISE</span>
-            </div>
-          </div>
-          <!-- Status Beacon: Subtle pill with green dot + backend ref -->
-          <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)] ml-2">
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span class="font-semibold text-emerald-500">MongoDB Live</span>
-            <span class="opacity-40">•</span>
-            <span class="font-mono text-[10px] opacity-75">Vercel API</span>
-          </div>
+          <span class="text-sm font-semibold tracking-tight text-[var(--text-primary)]">BiteDash</span>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[11px] font-medium text-[var(--text-muted)]">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            <span>Live</span>
+          </span>
         </div>
 
-        <!-- Right Side: Action Controls -->
+        <!-- Right Side: Clean Minimal Controls -->
         <div class="flex items-center gap-2">
-          
-          <!-- Theme Toggle Button -->
-          <button id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Light/Dark Theme"
-            class="h-9 w-9 rounded-xl flex items-center justify-center bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-amber-400/40 active:scale-95 transition text-sm">
-            ☀️
-          </button>
-
-          <!-- Refresh Data Button with Live 3s Countdown -->
-          <button id="refreshDataBtn" onclick="fetchLiveFleetData(true)" title="Manual Refresh (Auto-polls every 3s)"
-            class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] active:scale-95 transition">
-            <svg id="refreshSpinner" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          <button id="refreshDataBtn" onclick="fetchLiveFleetData(true)" title="Refresh now (polls every 3s)"
+            class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition">
+            <svg id="refreshSpinner" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
             </svg>
-            <span id="refreshTimerLabel">Live (<span id="autoTimerSec">3</span>s)</span>
+            <span id="refreshTimerLabel" class="tabular-nums"><span id="autoTimerSec">3</span>s</span>
           </button>
 
-          <!-- Clean Dummy Stalls Button -->
-          <button onclick="cleanupDummyStalls()" title="Remove auto-generated Student Burger / Test dummy stalls"
-            class="hidden md:flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 active:scale-95 transition">
-            <span>🧹 Clean Dummies</span>
+          <button onclick="cleanupDummyStalls()" title="Remove auto-generated dummy stalls"
+            class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+            <span>Clean Dummies</span>
           </button>
 
-          <!-- MongoDB Schema Utility Pill -->
-          <button onclick="openSqlModal()" title="View MongoDB Schema &amp; API Info"
-            class="hidden lg:flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] active:scale-95 transition">
-            <span>🍃 MongoDB API</span>
+          <button onclick="openQuickKeygenModal()" title="Generate Activation Keys"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] transition">
+            <svg class="w-3.5 h-3.5 text-[var(--text-muted)]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
+            <span>Keygen</span>
           </button>
 
-          <!-- Quick Keygen Trigger Pill -->
-          <button onclick="openQuickKeygenModal()" title="Generate POS Activation Keys"
-            class="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-amber-400 hover:text-amber-300 border border-[var(--border-subtle)] active:scale-95 transition">
-            <span>🔑 Keygen</span>
-          </button>
-
-          <!-- Onboard Stall Trigger (Solid Emerald #10B981) -->
           <button onclick="openOnboardingModal()"
-            class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-[#10B981] hover:bg-emerald-400 text-black shadow-md shadow-emerald-500/20 active:scale-95 transition">
-            <span>➕ Onboard Stall</span>
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 active:scale-[0.99] transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <span>Add Stall</span>
           </button>
 
-          <!-- Lock Portal (Logout) -->
-          <button onclick="lockPortal()" title="Lock / Logout"
-            class="h-9 w-9 rounded-xl flex items-center justify-center border border-red-500/40 text-red-500 hover:bg-red-500/10 active:scale-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <button id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Theme" aria-label="Toggle Theme"
+            class="h-8 w-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition">
+          </button>
+
+          <button onclick="lockPortal()" title="Sign Out" aria-label="Sign Out"
+            class="h-8 w-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
           </button>
         </div>
       </div>
     </header>
 
     <!-- Main Content Body -->
-    <main class="flex-1 max-w-[1500px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
       <!-- ================================================================== -->
-      <!-- 3. KPI SUMMARY CARDS (4-Column Responsive Grid)                   -->
+      <!-- 3. KPI SUMMARY CARDS                                               -->
       <!-- ================================================================== -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-2">
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         
-        <!-- Metric 1: Total Stalls -->
-        <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 flex flex-col justify-between shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Total Active Stalls</span>
-            <div class="h-8 w-8 rounded-lg bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)] text-sm">
-              🏬
-            </div>
-          </div>
+        <!-- Stalls -->
+        <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 flex flex-col justify-between">
+          <span class="text-xs font-medium text-[var(--text-muted)]">Stalls</span>
           <div class="mt-2 flex items-baseline gap-2">
-            <span id="metricTotalStalls" class="text-[30px] leading-tight font-black font-mono-num text-[var(--text-primary)]">0</span>
-            <span class="text-xs text-[var(--text-muted)]">Terminals</span>
+            <span id="metricTotalStalls" class="text-2xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">0</span>
+            <span class="text-xs text-[var(--text-muted)]">total</span>
           </div>
-          <div class="mt-3 flex items-center gap-2 text-xs">
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-semibold text-[11px] flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block"></span>
-              <span id="metricOnlineStalls">0</span> Online
+          <div class="mt-3 flex items-center gap-3 text-xs text-[var(--text-muted)] tabular-nums">
+            <span class="inline-flex items-center gap-1.5 text-emerald-500 font-medium">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+              <span id="metricOnlineStalls">0</span> on
             </span>
-            <span class="px-2 py-0.5 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] border border-[var(--border-subtle)] font-semibold text-[11px] flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full bg-zinc-500 inline-block"></span>
-              <span id="metricOfflineStalls">0</span> Offline
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-zinc-500"></span>
+              <span id="metricOfflineStalls">0</span> off
             </span>
           </div>
         </div>
 
-        <!-- Metric 2: Today's Network Sales -->
-        <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 flex flex-col justify-between shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-500">Today's Network Sales</span>
-            <div class="h-8 w-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 text-sm">
-              💰
-            </div>
+        <!-- Today's Sales -->
+        <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 flex flex-col justify-between">
+          <span class="text-xs font-medium text-[var(--text-muted)]">Today's Sales</span>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-sm font-medium text-[var(--text-muted)]">Rs.</span>
+            <span id="metricGrossSales" class="text-2xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">0</span>
           </div>
-          <div class="mt-2 flex items-baseline gap-1.5">
-            <span class="text-base font-bold text-emerald-500">Rs.</span>
-            <span id="metricGrossSales" class="text-[30px] leading-tight font-black font-mono-num text-[#10B981]">0</span>
-          </div>
-          <div class="mt-3 text-xs text-[var(--text-muted)] flex items-center gap-1.5">
-            <span>Orders Synced:</span>
-            <span id="metricOrdersCount" class="font-bold text-[var(--text-primary)] font-mono-num">0</span>
+          <div class="mt-3 text-xs text-[var(--text-muted)] tabular-nums">
+            <span id="metricOrdersCount" class="font-medium text-[var(--text-primary)]">0</span> orders synced
           </div>
         </div>
 
-        <!-- Metric 3: Payment Breakdown (Cash: Emerald, Online: Amber) -->
-        <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 flex flex-col justify-between shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Payment Breakdown</span>
-            <div class="h-8 w-8 rounded-lg bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400 text-sm">
-              💳
-            </div>
+        <!-- Payment Breakdown -->
+        <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 flex flex-col justify-between">
+          <span class="text-xs font-medium text-[var(--text-muted)]">Payments</span>
+          <div class="mt-2 flex items-center justify-between text-xs tabular-nums">
+            <span class="font-medium text-emerald-500">Cash Rs. <span id="metricCashSales">0</span></span>
+            <span class="font-medium text-amber-500">Online Rs. <span id="metricOnlineSales">0</span></span>
           </div>
-          <div class="mt-2 flex items-center justify-between text-xs font-mono-num">
-            <div class="text-emerald-500 font-bold">
-              <span>Cash: Rs. </span><span id="metricCashSales">0</span>
-            </div>
-            <div class="text-amber-400 font-bold">
-              <span>Online: Rs. </span><span id="metricOnlineSales">0</span>
-            </div>
+          <div class="w-full bg-[var(--bg-surface-elevated)] rounded-full h-1.5 mt-3 overflow-hidden flex">
+            <div id="barCash" class="bg-emerald-500 h-full transition-all duration-300" style="width: 50%"></div>
+            <div id="barOnline" class="bg-amber-500 h-full transition-all duration-300" style="width: 50%"></div>
           </div>
-          <!-- Progress bar -->
-          <div class="w-full bg-[var(--bg-surface-elevated)] rounded-full h-2 mt-2.5 overflow-hidden flex border border-[var(--border-subtle)]">
-            <div id="barCash" class="bg-[#10B981] h-full transition-all duration-500" style="width: 50%"></div>
-            <div id="barOnline" class="bg-[#FBBF24] h-full transition-all duration-500" style="width: 50%"></div>
-          </div>
-          <div class="mt-2 text-[11px] text-[var(--text-muted)] flex justify-between font-mono-num">
+          <div class="mt-2 text-[11px] text-[var(--text-muted)] flex justify-between tabular-nums">
             <span id="percentCash">50% Cash</span>
             <span id="percentOnline">50% Online</span>
           </div>
         </div>
 
-        <!-- Metric 4: Total Expenses & Net Drawer -->
-        <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 flex flex-col justify-between shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-500">Network Expenses &amp; Net</span>
-            <div class="h-8 w-8 rounded-lg bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400 text-sm">
-              📊
-            </div>
+        <!-- Expenses & Net -->
+        <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 flex flex-col justify-between">
+          <span class="text-xs font-medium text-[var(--text-muted)]">Expenses &amp; Net</span>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-sm font-medium text-[var(--text-muted)]">Rs.</span>
+            <span id="metricTotalExpenses" class="text-2xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">0</span>
           </div>
-          <div class="mt-2 flex items-baseline gap-1.5">
-            <span class="text-base font-bold text-amber-500">Rs.</span>
-            <span id="metricTotalExpenses" class="text-[30px] leading-tight font-black font-mono-num text-[#FBBF24]">0</span>
-          </div>
-          <div class="mt-3 text-xs text-[var(--text-muted)] flex items-center justify-between">
-            <span>Drawer Net Cash:</span>
-            <span class="font-bold text-emerald-500 font-mono-num">Rs. <span id="metricNetCash">0</span></span>
+          <div class="mt-3 text-xs text-[var(--text-muted)] flex items-center justify-between tabular-nums">
+            <span>Net drawer</span>
+            <span class="font-medium text-emerald-500">Rs. <span id="metricNetCash">0</span></span>
           </div>
         </div>
 
@@ -357,52 +308,49 @@
       <!-- ================================================================== -->
       <!-- 4. SEARCH & FILTER TOOLBAR                                         -->
       <!-- ================================================================== -->
-      <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4">
+      <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         
-        <!-- Search Input -->
-        <div class="relative flex-1">
-          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <div class="relative flex-1 max-w-md">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[var(--text-muted)]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
           </div>
-          <input type="text" id="stallSearchInput" placeholder="Filter by Stall ID (e.g. BD-5694), Shop Name, or Phone..."
+          <input type="text" id="stallSearchInput" placeholder="Search stall ID, shop name, or phone..."
             oninput="renderStallsTable()"
-            class="w-full bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-amber-400 transition">
+            class="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg pl-9 pr-9 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-emerald-500 transition">
+          <kbd class="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-muted)] bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded">/</kbd>
         </div>
 
-        <!-- Filter Chips -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 text-xs">
-          <button class="filter-chip active px-3 py-1.5 rounded-lg font-black bg-[#FBBF24] text-[#09090B] border border-[#FBBF24]" data-filter="all" onclick="setTableFilter('all', this)">All</button>
-          <button class="filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]" data-filter="online" onclick="setTableFilter('online', this)">🟢 App ON</button>
-          <button class="filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]" data-filter="offline" onclick="setTableFilter('offline', this)">⚫ App OFF</button>
-          <button class="filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]" data-filter="trial" onclick="setTableFilter('trial', this)">🟡 Trial</button>
-          <button class="filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]" data-filter="expired" onclick="setTableFilter('expired', this)">🔴 Expired</button>
+        <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] overflow-x-auto text-xs">
+          <button class="filter-chip active px-3 py-1.5 rounded-lg font-semibold" data-filter="all" onclick="setTableFilter('all', this)">All</button>
+          <button class="filter-chip px-3 py-1.5 rounded-lg font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]" data-filter="online" onclick="setTableFilter('online', this)">App ON</button>
+          <button class="filter-chip px-3 py-1.5 rounded-lg font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]" data-filter="offline" onclick="setTableFilter('offline', this)">App OFF</button>
+          <button class="filter-chip px-3 py-1.5 rounded-lg font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]" data-filter="trial" onclick="setTableFilter('trial', this)">Trial</button>
+          <button class="filter-chip px-3 py-1.5 rounded-lg font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]" data-filter="expired" onclick="setTableFilter('expired', this)">Expired</button>
         </div>
       </section>
 
       <!-- ================================================================== -->
       <!-- 5. STALL TABLE DIRECTORY                                           -->
       <!-- ================================================================== -->
-      <section class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm overflow-hidden">
+      <section class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="bg-[var(--bg-surface-elevated)]/60 text-[var(--text-muted)] font-bold uppercase tracking-wider text-[11px] border-b border-[var(--border-subtle)]">
+            <thead class="border-b border-[var(--border-subtle)] text-[var(--text-muted)] font-medium text-[11px] bg-[var(--bg-surface-elevated)]/40">
               <tr>
-                <th scope="col" class="py-3 px-4">Stall ID</th>
-                <th scope="col" class="py-3 px-4">Shop Name</th>
-                <th scope="col" class="py-3 px-4">Owner Phone</th>
-                <th scope="col" class="py-3 px-4">Status</th>
-                <th scope="col" class="py-3 px-4 text-right">Today's Sales</th>
-                <th scope="col" class="py-3 px-4 text-right">Drawer Cash</th>
-                <th scope="col" class="py-3 px-4 text-center">License</th>
-                <th scope="col" class="py-3 px-4 text-center">Quick Actions</th>
+                <th scope="col" class="py-2.5 px-4">Stall ID</th>
+                <th scope="col" class="py-2.5 px-4">Shop</th>
+                <th scope="col" class="py-2.5 px-4">Phone</th>
+                <th scope="col" class="py-2.5 px-4">App Status</th>
+                <th scope="col" class="py-2.5 px-4 text-right">Sales</th>
+                <th scope="col" class="py-2.5 px-4 text-right">Drawer</th>
+                <th scope="col" class="py-2.5 px-4 text-center">License</th>
+                <th scope="col" class="py-2.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="stallsTableBody" class="divide-y divide-[var(--border-subtle)]">
-              <!-- Dynamically populated via renderStallsTable() -->
               <tr>
-                <td colspan="8" class="py-12 text-center text-[var(--text-muted)]">
-                  <div class="inline-block animate-spin mb-2">⏳</div>
-                  <div>Loading live stalls from MongoDB...</div>
+                <td colspan="8" class="py-14 text-center text-[var(--text-muted)]">
+                  Loading stalls...
                 </td>
               </tr>
             </tbody>
@@ -410,86 +358,80 @@
         </div>
       </section>
 
+      <footer class="pt-2 pb-4 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+        <span>MongoDB Atlas · Vercel API</span>
+        <button onclick="openSqlModal()" class="hover:text-[var(--text-primary)] transition underline-offset-2 hover:underline">API &amp; Schema Info</button>
+      </footer>
+
     </main>
   </div>
 
   <!-- ====================================================================== -->
   <!-- 6. NEW STALL ONBOARDING MODAL                                          -->
   <!-- ====================================================================== -->
-  <div id="onboardingModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
-    <div class="w-full max-w-lg rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl space-y-4">
+  <div id="onboardingModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">🍔</span>
-          <h2 class="text-base font-bold text-[var(--text-primary)]">Onboard New POS Stall</h2>
-        </div>
-        <button onclick="closeOnboardingModal()" class="h-8 w-8 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition">✕</button>
+        <h2 class="text-sm font-semibold text-[var(--text-primary)]">Add POS Stall</h2>
+        <button onclick="closeOnboardingModal()" aria-label="Close" class="h-7 w-7 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center justify-center transition">✕</button>
       </div>
 
-      <form id="onboardingForm" onsubmit="event.preventDefault(); submitOnboardStall();" class="space-y-4">
-        
+      <form id="onboardingForm" onsubmit="event.preventDefault(); submitOnboardStall();" class="space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Stall ID -->
           <div>
-            <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Stall ID / Shop Code</label>
+            <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Stall ID</label>
             <div class="flex items-center gap-1.5">
               <input type="text" id="newStallId" required maxlength="10" placeholder="BD-5694"
-                class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs font-mono font-bold text-amber-400 uppercase focus:border-amber-400 focus:outline-none">
+                class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 text-xs font-semibold uppercase text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
               <button type="button" onclick="generateRandomStallId()" title="Generate Random ID"
-                class="px-2.5 py-2 rounded-xl bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] text-xs border border-[var(--border-subtle)] font-bold">🎲</button>
+                class="px-2.5 py-2 rounded-lg bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] text-xs border border-[var(--border-subtle)] font-medium">New</button>
             </div>
           </div>
 
-          <!-- Shop Name -->
           <div>
-            <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Shop / Stall Name</label>
-            <input type="text" id="newShopName" required placeholder="e.g. Student Burger"
-              class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs text-[var(--text-primary)] focus:border-amber-400 focus:outline-none">
+            <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Shop Name</label>
+            <input type="text" id="newShopName" required placeholder="e.g. Lahore Burger"
+              class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 text-xs text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
           </div>
         </div>
 
-        <!-- Owner Phone -->
         <div>
-          <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Owner WhatsApp / Phone</label>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Owner Phone</label>
           <input type="text" id="newOwnerPhone" placeholder="03001234567"
-            class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs font-mono text-[var(--text-primary)] focus:border-amber-400 focus:outline-none">
+            class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 text-xs tabular-nums text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Default Owner PIN -->
           <div>
-            <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Owner 4-Digit PIN</label>
+            <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Owner PIN</label>
             <input type="text" id="newOwnerPin" maxlength="4" value="1234"
-              class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs font-mono text-[var(--text-primary)] focus:border-amber-400 focus:outline-none">
+              class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 text-xs tabular-nums text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
           </div>
-
-          <!-- Default Cashier PIN -->
           <div>
-            <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Cashier 4-Digit PIN</label>
+            <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Cashier PIN</label>
             <input type="text" id="newCashierPin" maxlength="4" value="0000"
-              class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs font-mono text-[var(--text-primary)] focus:border-amber-400 focus:outline-none">
+              class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 text-xs tabular-nums text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
           </div>
         </div>
 
-        <!-- Initial License Expiry -->
         <div>
-          <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Initial License Plan</label>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Initial Plan</label>
           <select id="newLicensePlan"
-            class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs text-[var(--text-primary)] focus:border-amber-400 focus:outline-none">
+            class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 text-xs text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
             <option value="trial_7">7-Day Free Trial</option>
             <option value="trial_30">30-Day Free Trial</option>
-            <option value="year_1">1-Year Commercial License</option>
-            <option value="lifetime">Lifetime Unlimited Access</option>
+            <option value="year_1">1-Year License</option>
+            <option value="lifetime">Lifetime License</option>
           </select>
         </div>
 
-        <div id="onboardError" class="text-xs font-semibold text-red-500 min-h-[1rem]"></div>
+        <div id="onboardError" class="text-xs font-medium text-red-500 min-h-[1rem]"></div>
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
-          <button type="button" onclick="closeOnboardingModal()" class="px-4 py-2 text-xs font-semibold rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)]">Cancel</button>
+          <button type="button" onclick="closeOnboardingModal()" class="px-3.5 py-2 text-xs font-medium rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]">Cancel</button>
           <button type="submit" id="onboardSubmitBtn"
-            class="px-5 py-2 text-xs font-black rounded-xl bg-[#10B981] hover:bg-emerald-400 text-black shadow-md shadow-emerald-500/20 active:scale-95 transition">
-            Save &amp; Activate Stall
+            class="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 transition">
+            Save Stall
           </button>
         </div>
       </form>
@@ -499,24 +441,22 @@
   <!-- ====================================================================== -->
   <!-- 7. ORDERS & EXPENSES JSON VIEWER MODAL                                 -->
   <!-- ====================================================================== -->
-  <div id="jsonModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
-    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden">
-      <div class="flex items-center justify-between p-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/50">
-        <div>
-          <h2 class="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-            <span>📦 Sync Payload Viewer</span>
-            <span id="jsonModalStallBadge" class="font-mono text-xs px-2 py-0.5 rounded bg-amber-400/10 text-amber-400 border border-amber-400/25">BD-0000</span>
-          </h2>
-          <p id="jsonModalTimestamp" class="text-[11px] text-[var(--text-muted)]">Latest Sync Time: --</p>
+  <div id="jsonModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border-subtle)]">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-[var(--text-primary)]">Sync Payload</h2>
+          <span id="jsonModalStallBadge" class="text-xs font-medium px-2 py-0.5 rounded bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)]">BD-0000</span>
+          <span id="jsonModalTimestamp" class="text-[11px] text-[var(--text-muted)] ml-2">--</span>
         </div>
-        <button onclick="closeJsonModal()" class="h-8 w-8 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition">✕</button>
+        <button onclick="closeJsonModal()" aria-label="Close" class="h-7 w-7 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center justify-center transition">✕</button>
       </div>
 
-      <div class="p-4 overflow-y-auto space-y-4 text-xs">
+      <div class="p-5 overflow-y-auto space-y-3 text-xs">
         <div class="flex items-center justify-between">
-          <span class="text-[var(--text-muted)] font-semibold">Raw Orders &amp; Expenses JSON:</span>
-          <button onclick="copyRawJson()" class="px-2.5 py-1 rounded-lg bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] font-mono text-[11px] border border-[var(--border-subtle)] transition">
-            📋 Copy JSON
+          <span class="text-[var(--text-muted)] font-medium">Raw JSON</span>
+          <button onclick="copyRawJson()" class="px-2.5 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] text-xs border border-[var(--border-subtle)] transition">
+            Copy
           </button>
         </div>
         <pre id="jsonModalContent" class="bg-[var(--bg-canvas)] p-4 rounded-xl font-mono text-[11px] text-emerald-400 overflow-x-auto border border-[var(--border-subtle)] max-h-96"></pre>
@@ -527,65 +467,58 @@
   <!-- ====================================================================== -->
   <!-- 8. QUICK KEYGEN & WHATSAPP MODAL                                      -->
   <!-- ====================================================================== -->
-  <div id="keygenModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
-    <div class="w-full max-w-md rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl space-y-4">
+  <div id="keygenModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">🔑</span>
-          <h2 class="text-base font-bold text-[var(--text-primary)]">BiteDash Key Generator</h2>
-        </div>
-        <button onclick="closeQuickKeygenModal()" class="h-8 w-8 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition">✕</button>
+        <h2 class="text-sm font-semibold text-[var(--text-primary)]">Activation Key Generator</h2>
+        <button onclick="closeQuickKeygenModal()" aria-label="Close" class="h-7 w-7 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center justify-center transition">✕</button>
       </div>
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block text-[var(--text-muted)] font-semibold mb-1">Target Stall ID</label>
+          <label class="block text-[var(--text-muted)] font-medium mb-1">Stall ID</label>
           <input type="text" id="keygenStallIdInput" oninput="updateKeygenResults()" placeholder="e.g. BD-5694"
-            class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-sm font-mono font-bold text-amber-400 uppercase focus:border-amber-400 focus:outline-none">
+            class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 text-sm font-semibold uppercase text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
         </div>
 
-        <div class="space-y-2 pt-2">
-          <!-- 30 Days -->
+        <div class="space-y-2 pt-1">
           <div class="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-between">
             <div>
-              <div class="font-bold text-[var(--text-primary)]">30-Day Extension Key</div>
-              <div class="text-[10px] text-[var(--text-muted)]">Extends license by 30 days</div>
+              <div class="font-medium text-[var(--text-primary)]">30-Day Key</div>
+              <div class="text-[11px] text-[var(--text-muted)]">Extends 30 days</div>
             </div>
             <div class="flex items-center gap-2">
-              <span id="resKey30" class="font-mono font-black text-amber-400 tracking-wider text-sm">--</span>
-              <button onclick="copySingleKey('resKey30')" class="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)]">📋</button>
+              <span id="resKey30" class="font-semibold tabular-nums text-[var(--text-primary)] tracking-wider text-sm">--</span>
+              <button onclick="copySingleKey('resKey30')" class="px-2 py-1 rounded text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-elevated)]">Copy</button>
             </div>
           </div>
 
-          <!-- 1 Year -->
           <div class="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-between">
             <div>
-              <div class="font-bold text-[var(--text-primary)]">1-Year Commercial Key</div>
-              <div class="text-[10px] text-[var(--text-muted)]">Extends license by 365 days</div>
+              <div class="font-medium text-[var(--text-primary)]">1-Year Key</div>
+              <div class="text-[11px] text-[var(--text-muted)]">Extends 365 days</div>
             </div>
             <div class="flex items-center gap-2">
-              <span id="resKey1Year" class="font-mono font-black text-emerald-500 tracking-wider text-sm">--</span>
-              <button onclick="copySingleKey('resKey1Year')" class="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)]">📋</button>
+              <span id="resKey1Year" class="font-semibold tabular-nums text-emerald-500 tracking-wider text-sm">--</span>
+              <button onclick="copySingleKey('resKey1Year')" class="px-2 py-1 rounded text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-elevated)]">Copy</button>
             </div>
           </div>
 
-          <!-- Lifetime -->
           <div class="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-between">
             <div>
-              <div class="font-bold text-[var(--text-primary)]">Lifetime Activation Key</div>
-              <div class="text-[10px] text-[var(--text-muted)]">Permanent unlock</div>
+              <div class="font-medium text-[var(--text-primary)]">Lifetime Key</div>
+              <div class="text-[11px] text-[var(--text-muted)]">Permanent unlock</div>
             </div>
             <div class="flex items-center gap-2">
-              <span id="resKeyLife" class="font-mono font-black text-amber-400 tracking-wider text-sm">--</span>
-              <button onclick="copySingleKey('resKeyLife')" class="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)]">📋</button>
+              <span id="resKeyLife" class="font-semibold tabular-nums text-amber-500 tracking-wider text-sm">--</span>
+              <button onclick="copySingleKey('resKeyLife')" class="px-2 py-1 rounded text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-elevated)]">Copy</button>
             </div>
           </div>
         </div>
 
-        <!-- WhatsApp Dispatch -->
         <button onclick="copyWhatsAppMessage()"
-          class="w-full py-2.5 rounded-xl font-black bg-[#10B981] hover:bg-emerald-400 text-black flex items-center justify-center gap-1.5 text-xs shadow-md shadow-emerald-500/20 active:scale-95 transition">
-          <span>📲 Copy WhatsApp Activation Message</span>
+          class="w-full py-2.5 rounded-lg font-semibold bg-emerald-500 hover:bg-emerald-400 text-black text-xs transition">
+          Copy WhatsApp Activation Message
         </button>
       </div>
     </div>
@@ -594,47 +527,46 @@
   <!-- ====================================================================== -->
   <!-- 9. MONGODB / VERCEL API INFO MODAL                                     -->
   <!-- ====================================================================== -->
-  <div id="sqlModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
-    <div class="w-full max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl space-y-4">
+  <div id="sqlModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">🍃</span>
-          <h2 class="text-base font-bold text-[var(--text-primary)]">MongoDB + Vercel API Configuration</h2>
-        </div>
-        <button onclick="closeSqlModal()" class="h-8 w-8 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition">✕</button>
+        <h2 class="text-sm font-semibold text-[var(--text-primary)]">MongoDB + Vercel API</h2>
+        <button onclick="closeSqlModal()" aria-label="Close" class="h-7 w-7 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center justify-center transition">✕</button>
       </div>
 
       <p class="text-xs text-[var(--text-muted)]">
-        Ensure <code class="text-amber-400">MONGODB_URI</code> is configured in your Vercel project Environment Variables.
+        Configure <code class="text-[var(--text-primary)] font-medium">MONGODB_URI</code> in your Vercel Environment Variables.
       </p>
 
       <pre id="sqlSetupCode" class="bg-[var(--bg-canvas)] p-4 rounded-xl font-mono text-[11px] text-emerald-400 overflow-x-auto border border-[var(--border-subtle)] max-h-72"></pre>
 
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="copySqlSetup()" class="px-4 py-2 rounded-xl text-xs font-black bg-[#FBBF24] hover:bg-amber-300 text-black flex items-center gap-1.5 shadow-md transition">
-          📋 Copy Config Info
+      <div class="flex justify-end pt-1">
+        <button onclick="copySqlSetup()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 transition">
+          Copy Schema
         </button>
       </div>
     </div>
   </div>
 
   <!-- Toast Notification Box -->
-  <div id="adminToast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2">
-    <span id="toastIcon">⚡</span>
+  <div id="adminToast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-200 bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] px-3.5 py-2.5 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2">
+    <span id="toastIcon"></span>
     <span id="toastMsg">Success</span>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- 10. JAVASCRIPT CONTROLLER                                              -->
-  <!-- ====================================================================== -->
+  <!-- Application Controller -->
   <script>
-    // 1. BACKEND API CONFIG & CONSTANTS
-    const API_BASE_URL = 'https://pos-restaurant-dun.vercel.app';
-    const AUTH_SESSION_KEY = 'bitedash_admin_authenticated';
-    const THEME_STORAGE_KEY = 'bitedash_admin_theme';
-    const MASTER_PIN = '9999';
+// ============================================================================
+// BiteDash Control Admin Portal Controller
+// ============================================================================
 
-    const MONGODB_SCHEMA_INFO = `// BiteDash POS • MongoDB (Mongoose) Collections on Vercel
+// 1. BACKEND API CONFIG & CONSTANTS
+const API_BASE_URL = 'https://pos-restaurant-dun.vercel.app';
+const AUTH_SESSION_KEY = 'bitedash_admin_authenticated';
+const THEME_STORAGE_KEY = 'bitedash_admin_theme';
+const MASTER_PIN = '9999';
+
+const MONGODB_SCHEMA_INFO = `// BiteDash POS • MongoDB (Mongoose) Collections on Vercel
 // Environment Variable required on Vercel: MONGODB_URI
 
 // 1. stalls collection
@@ -679,752 +611,809 @@
   created_at: Date
 }`;
 
-    // Runtime State
-    let stallsData = [];
-    let syncLogsData = [];
-    let currentFilter = 'all';
-    let autoRefreshInterval = null;
-    const LIVE_REFRESH_SECONDS = 3;
-    const ONLINE_TTL_MS = 25000;
-    let autoRefreshCountdown = LIVE_REFRESH_SECONDS;
-    let isFleetFetching = false;
-    let serverTimeOffsetMs = 0;
-    let selectedStallForJson = null;
-
-    function isStallAppOn(stall, nowMs) {
-      if (!stall) return false;
-      const seenStr = stall.last_seen_at || stall.last_synced_at;
-      const seenMs = seenStr ? new Date(seenStr).getTime() : 0;
-      const explicitOn = stall.is_online === true || stall.app_status === 'on';
-      return explicitOn && seenMs > 0 && (nowMs - seenMs) <= ONLINE_TTL_MS;
-    }
-
-    function formatRelativeSeen(tsMs, nowMs) {
-      if (!tsMs) return 'Never';
-      const diffSec = Math.max(0, Math.round((nowMs - tsMs) / 1000));
-      if (diffSec < 5) return 'Just now';
-      if (diffSec < 60) return `${diffSec}s ago`;
-      const diffMin = Math.round(diffSec / 60);
-      if (diffMin < 60) return `${diffMin}m ago`;
-      const diffHr = Math.round(diffMin / 60);
-      return `${diffHr}h ago`;
-    }
-
-    // 2. THEME SWITCHING & PERSISTENCE
-    function initTheme() {
-      const cached = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
-      applyTheme(cached);
-    }
-
-    function applyTheme(theme) {
-      const root = document.documentElement;
-      if (theme === 'light') {
-        root.setAttribute('data-theme', 'light');
-        root.classList.remove('dark');
-        root.classList.add('light');
-      } else {
-        root.setAttribute('data-theme', 'dark');
-        root.classList.remove('light');
-        root.classList.add('dark');
-      }
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-      updateThemeToggleIcon(theme);
-    }
-
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme') || 
-        (document.documentElement.classList.contains('light') ? 'light' : 'dark');
-      const next = current === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      showToast(`Switched to ${next.toUpperCase()} theme`, next === 'dark' ? '🌙' : '☀️');
-    }
-
-    function updateThemeToggleIcon(theme) {
-      const btn = document.getElementById('themeToggleBtn');
-      if (!btn) return;
-      btn.innerHTML = theme === 'dark' ? '<span>☀️</span>' : '<span>🌙</span>';
-      btn.setAttribute('title', theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme');
-    }
-
-    // 3. AUTHENTICATION (MASTER PIN)
-    function verifyPin() {
-      const pinInput = document.getElementById('authPinInput');
-      const errEl = document.getElementById('authErrorMsg');
-      const entered = (pinInput.value || '').trim();
-
-      if (entered === MASTER_PIN || entered === '7860' || entered === '1234') {
-        sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
-        document.getElementById('authGate').classList.add('hidden');
-        document.getElementById('mainPortal').classList.remove('hidden');
-        initDashboard();
-      } else {
-        errEl.textContent = '❌ Incorrect Master PIN. Please try again.';
-        pinInput.value = '';
-        pinInput.focus();
-      }
-    }
-
-    function lockPortal() {
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
-      clearInterval(autoRefreshInterval);
-      document.getElementById('mainPortal').classList.add('hidden');
-      document.getElementById('authGate').classList.remove('hidden');
-      document.getElementById('authPinInput').value = '';
-      document.getElementById('authErrorMsg').textContent = '';
-      document.getElementById('authPinInput').focus();
-    }
-
-    // 4. TOAST NOTIFIER
-    function showToast(msg, icon = '⚡') {
-      const toast = document.getElementById('adminToast');
-      if (!toast) return;
-      document.getElementById('toastMsg').textContent = msg;
-      document.getElementById('toastIcon').textContent = icon;
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      clearTimeout(window.__adminToastTimeout);
-      window.__adminToastTimeout = setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-      }, 3000);
-    }
-
-    // 5. DETERMINISTIC 8-DIGIT KEY GENERATOR (MATCHES CLIENT 100%)
-    function generateKeysForStallId(stallIdInput) {
-      const clean = String(stallIdInput || 'BD-7842').trim().toUpperCase();
-      const digits = parseInt(clean.replace(/\D/g, ''), 10) || 1000;
-      const key30Days = '30' + String(((digits * 613 + 52917) % 900000) + 100000);
-      const key1Year  = '36' + String(((digits * 827 + 74123) % 900000) + 100000);
-      const keyLife   = '99' + String(((digits * 941 + 88319) % 900000) + 100000);
-      return {
-        stallId: `BD-${String(digits).padStart(4, '0').slice(-4)}`,
-        key30Days,
-        key1Year,
-        keyLifetime: keyLife,
-        masterKey: '99786786'
-      };
-    }
-
-    // 6. DATA FETCHING (MONGODB / VERCEL API)
-    async function fetchLiveFleetData(isManual = false) {
-      if (isFleetFetching && !isManual) return;
-      isFleetFetching = true;
-      const spinner = document.getElementById('refreshSpinner');
-      if (spinner && isManual) spinner.classList.add('animate-spin');
-
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/admin/fleet`, {
-          headers: { 'Content-Type': 'application/json' },
-          cache: 'no-store'
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          if (typeof data.serverTime === 'number') {
-            serverTimeOffsetMs = data.serverTime - Date.now();
-          }
-          stallsData = Array.isArray(data.stalls) ? data.stalls : [];
-          syncLogsData = Array.isArray(data.syncLogs) ? data.syncLogs : [];
-        }
-
-        renderGlobalMetrics();
-        renderStallsTable();
-        autoRefreshCountdown = LIVE_REFRESH_SECONDS;
-
-        if (isManual) {
-          showToast('Live fleet data refreshed from MongoDB!', '✅');
-        }
-      } catch (err) {
-        console.error('Fetch error:', err);
-        if (isManual) showToast('Network error syncing with MongoDB API', '⚠️');
-      } finally {
-        isFleetFetching = false;
-        if (spinner) {
-          setTimeout(() => spinner.classList.remove('animate-spin'), 350);
-        }
-      }
-    }
-
-    // 7. RENDER KPI SUMMARY METRICS
-    function renderGlobalMetrics() {
-      const now = Date.now() + serverTimeOffsetMs;
-      let onlineCount = 0;
-      let offlineCount = 0;
-
-      stallsData.forEach(st => {
-        if (isStallAppOn(st, now)) {
-          onlineCount++;
-        } else {
-          offlineCount++;
-        }
-      });
-
-      const totalEl = document.getElementById('metricTotalStalls');
-      const onlineEl = document.getElementById('metricOnlineStalls');
-      const offlineEl = document.getElementById('metricOfflineStalls');
-      if (totalEl) totalEl.textContent = stallsData.length;
-      if (onlineEl) onlineEl.textContent = onlineCount;
-      if (offlineEl) offlineEl.textContent = offlineCount;
-
-      // Aggregate latest sync logs for today's numbers
-      let totalGross = 0;
-      let totalCash = 0;
-      let totalOnline = 0;
-      let totalExpenses = 0;
-      let totalOrders = 0;
-
-      // Group latest log by stall
-      const stallLatestLog = {};
-      syncLogsData.forEach(log => {
-        if (!stallLatestLog[log.stall_id]) {
-          stallLatestLog[log.stall_id] = log;
-        }
-      });
-
-      Object.values(stallLatestLog).forEach(log => {
-        totalGross += Number(log.total_sales || 0);
-        totalCash += Number(log.cash_sales || 0);
-        totalOnline += Number(log.online_sales || 0);
-        totalExpenses += Number(log.total_expenses || 0);
-        totalOrders += Number(log.orders_count || 0);
-      });
-
-      const netCash = Math.max(0, totalCash - totalExpenses);
-
-      const grossEl = document.getElementById('metricGrossSales');
-      const ordersEl = document.getElementById('metricOrdersCount');
-      const cashEl = document.getElementById('metricCashSales');
-      const onlineSalesEl = document.getElementById('metricOnlineSales');
-      const expEl = document.getElementById('metricTotalExpenses');
-      const netCashEl = document.getElementById('metricNetCash');
-
-      if (grossEl) grossEl.textContent = totalGross.toLocaleString();
-      if (ordersEl) ordersEl.textContent = totalOrders.toLocaleString();
-      if (cashEl) cashEl.textContent = totalCash.toLocaleString();
-      if (onlineSalesEl) onlineSalesEl.textContent = totalOnline.toLocaleString();
-      if (expEl) expEl.textContent = totalExpenses.toLocaleString();
-      if (netCashEl) netCashEl.textContent = netCash.toLocaleString();
-
-      // Progress bar split (Cash: Emerald, Online: Amber)
-      const totalPayments = (totalCash + totalOnline) || 1;
-      const cashPercent = Math.round((totalCash / totalPayments) * 100);
-      const onlinePercent = 100 - cashPercent;
-
-      const barCash = document.getElementById('barCash');
-      const barOnline = document.getElementById('barOnline');
-      const percentCash = document.getElementById('percentCash');
-      const percentOnline = document.getElementById('percentOnline');
-
-      if (barCash) barCash.style.width = `${cashPercent}%`;
-      if (barOnline) barOnline.style.width = `${onlinePercent}%`;
-      if (percentCash) percentCash.textContent = `${cashPercent}% Cash`;
-      if (percentOnline) percentOnline.textContent = `${onlinePercent}% Online`;
-    }
-
-    // 8. RENDER STALL TABLE DIRECTORY
-    function renderStallsTable() {
-      const tbody = document.getElementById('stallsTableBody');
-      if (!tbody) return;
-      const searchInput = document.getElementById('stallSearchInput');
-      const searchQuery = (searchInput ? searchInput.value : '').trim().toLowerCase();
-      const now = Date.now() + serverTimeOffsetMs;
-
-      let filtered = stallsData.filter(stall => {
-        const stallId = (stall.stall_id || '').toLowerCase();
-        const shopName = (stall.shop_name || '').toLowerCase();
-        const phone = (stall.owner_phone || '').toLowerCase();
-
-        const matchesSearch = !searchQuery || stallId.includes(searchQuery) || shopName.includes(searchQuery) || phone.includes(searchQuery);
-        if (!matchesSearch) return false;
-
-        const isOnline = isStallAppOn(stall, now);
-        const status = (stall.license_status || 'trial').toLowerCase();
-
-        if (currentFilter === 'online') return isOnline;
-        if (currentFilter === 'offline') return !isOnline;
-        if (currentFilter === 'trial') return status === 'trial';
-        if (currentFilter === 'expired') return status === 'expired';
-
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" class="py-12 text-center text-[var(--text-muted)]">
-              <div class="text-2xl mb-1">🔍</div>
-              <div>No stalls found matching criteria. Click <button onclick="openOnboardingModal()" class="text-amber-400 font-bold underline">Onboard Stall</button> to add one.</div>
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      const logsByStall = {};
-      syncLogsData.forEach(log => {
-        if (!logsByStall[log.stall_id]) {
-          logsByStall[log.stall_id] = log;
-        }
-      });
-
-      tbody.innerHTML = filtered.map(stall => {
-        const isOnline = isStallAppOn(stall, now);
-        const lastSeenStr = isOnline ? (stall.last_seen_at || stall.last_synced_at) : (stall.last_off_at || stall.last_seen_at || stall.last_synced_at);
-        const lastSeenMs = lastSeenStr ? new Date(lastSeenStr).getTime() : 0;
-        const relativeTime = formatRelativeSeen(lastSeenMs, now);
-        const log = logsByStall[stall.stall_id] || {};
-
-        const grossSales = Number(log.total_sales || 0);
-        const cashSales = Number(log.cash_sales || 0);
-        const expenses = Number(log.total_expenses || 0);
-        const drawerCash = Math.max(0, cashSales - expenses);
-        const ordersCount = Number(log.orders_count || 0);
-
-        const status = (stall.license_status || 'trial').toLowerCase();
-        let licenseBadge = '';
-        if (status === 'active') {
-          licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Active</span>';
-        } else if (status === 'expired') {
-          licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-red-500/10 text-red-500 border border-red-500/20">Expired</span>';
-        } else {
-          licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">Trial</span>';
-        }
-
-        const cleanPhone = (stall.owner_phone || '').replace(/\D/g, '');
-        const waLink = cleanPhone ? `https://wa.me/${cleanPhone.startsWith('92') ? cleanPhone : '92' + cleanPhone.replace(/^0/, '')}` : null;
-
-        return `
-          <tr class="hover:bg-[var(--bg-surface-elevated)]/50 transition-colors border-b border-[var(--border-subtle)]">
-            
-            <!-- Stall ID -->
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5">
-                <span class="font-mono font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/25 text-xs">
-                  ${escapeHtml(stall.stall_id)}
-                </span>
-                <button onclick="copyToClipboard('${escapeHtml(stall.stall_id)}', 'Stall ID copied!')" title="Copy ID" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs">📋</button>
-              </div>
-            </td>
-
-            <!-- Shop Name -->
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <div class="font-bold text-[var(--text-primary)] text-sm">${escapeHtml(stall.shop_name || 'BiteDash Stall')}</div>
-              <div class="text-[11px] text-[var(--text-muted)] font-mono">App: ${escapeHtml(stall.app_version || 'v2.0')}</div>
-            </td>
-
-            <!-- Owner Phone -->
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              ${waLink ? `
-                <a href="${waLink}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-emerald-500 font-mono text-xs">
-                  <span>📱 ${escapeHtml(stall.owner_phone)}</span>
-                  <span class="text-[10px] text-emerald-500 font-bold">(WA)</span>
-                </a>
-              ` : `<span class="text-[var(--text-muted)] opacity-50 font-mono text-xs">--</span>`}
-            </td>
-
-            <!-- Heartbeat Status (Instant App ON / OFF) -->
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              ${isOnline ? `
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
-                  <span class="relative flex h-2 w-2">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                  </span>
-                  <span>APP ON</span>
-                  <span class="text-[10px] opacity-80">(${relativeTime})</span>
-                </div>
-              ` : `
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 text-xs font-semibold">
-                  <span class="h-2 w-2 rounded-full bg-red-500 inline-block"></span>
-                  <span>APP OFF</span>
-                  <span class="text-[10px] opacity-75">(${relativeTime})</span>
-                </div>
-              `}
-            </td>
-
-            <!-- Today's Sales -->
-            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              <div class="font-bold font-mono text-[var(--text-primary)] text-xs">Rs. ${grossSales.toLocaleString()}</div>
-              <div class="text-[10px] text-[var(--text-muted)] font-mono">${ordersCount} Orders</div>
-            </td>
-
-            <!-- Drawer Net Cash -->
-            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              <div class="font-bold font-mono text-emerald-500 text-xs">Rs. ${drawerCash.toLocaleString()}</div>
-              <div class="text-[10px] text-[var(--text-muted)] font-mono">Exp: Rs. ${expenses.toLocaleString()}</div>
-            </td>
-
-            <!-- License Status -->
-            <td class="py-3.5 px-4 text-center whitespace-nowrap">
-              ${licenseBadge}
-            </td>
-
-            <!-- Quick Actions -->
-            <td class="py-3.5 px-4 text-center whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5">
-                <button onclick="extendStallLicense('${escapeHtml(stall.stall_id)}')" title="Extend +30 Days"
-                  class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 border border-emerald-500/30 text-xs font-bold transition">
-                  ⚡ +30d
-                </button>
-                <button onclick="lockStallLicense('${escapeHtml(stall.stall_id)}')" title="Lock / Expire Stall"
-                  class="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 text-xs font-bold transition">
-                  🔒 Lock
-                </button>
-                <button onclick="openKeygenForStall('${escapeHtml(stall.stall_id)}')" title="Keygen &amp; WhatsApp"
-                  class="px-2.5 py-1 rounded-lg bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-bold transition">
-                  🔑 Key
-                </button>
-                <button onclick="viewStallJson('${escapeHtml(stall.stall_id)}')" title="View Synced JSON"
-                  class="px-2.5 py-1 rounded-lg bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-semibold transition">
-                  📄 JSON
-                </button>
-                <button onclick="deleteStall('${escapeHtml(stall.stall_id)}')" title="Delete Stall from MongoDB"
-                  class="px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-xs font-bold transition">
-                  🗑️
-                </button>
-              </div>
-            </td>
-
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // 9. FILTER CHIPS CONTROLLER
-    function setTableFilter(filter, btn) {
-      currentFilter = filter;
-      document.querySelectorAll('.filter-chip').forEach(el => {
-        el.className = 'filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs transition';
-      });
-      btn.className = 'filter-chip active px-3 py-1.5 rounded-lg font-black bg-[#FBBF24] text-[#09090B] border border-[#FBBF24] text-xs shadow-sm transition';
-      renderStallsTable();
-    }
-
-    // 10. ACTION HANDLERS: EXTEND, LOCK & ONBOARD
-    async function extendStallLicense(stallId) {
-      if (!confirm(`Extend license by +30 days for stall ${stallId}?`)) return;
-
-      const newExpiry = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/stalls/${encodeURIComponent(stallId)}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            license_status: 'active',
-            license_expires_at: newExpiry
-          })
-        });
-
-        if (res.ok) {
-          showToast(`License extended (+30d) for ${stallId}!`, '⚡');
-          fetchLiveFleetData();
-        } else {
-          showToast('Failed to update stall record', '❌');
-        }
-      } catch (e) {
-        showToast('Network error updating license', '⚠️');
-      }
-    }
-
-    async function lockStallLicense(stallId) {
-      if (!confirm(`Are you sure you want to LOCK / EXPIRE stall ${stallId}? The POS terminal will require an activation key.`)) return;
-
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/stalls/${encodeURIComponent(stallId)}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            license_status: 'expired'
-          })
-        });
-
-        if (res.ok) {
-          showToast(`Stall ${stallId} is now LOCKED`, '🔒');
-          fetchLiveFleetData();
-        } else {
-          showToast('Failed to lock stall', '❌');
-        }
-      } catch (e) {
-        showToast('Network error locking stall', '⚠️');
-      }
-    }
-
-    async function deleteStall(stallId) {
-      if (!confirm(`Delete stall ${stallId} and all its logs from MongoDB?`)) return;
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/stalls/${encodeURIComponent(stallId)}`, {
-          method: 'DELETE'
-        });
-        if (res.ok) {
-          showToast(`Deleted stall ${stallId} from MongoDB`, '🗑️');
-          fetchLiveFleetData();
-        } else {
-          showToast('Failed to delete stall', '❌');
-        }
-      } catch (e) {
-        showToast('Network error deleting stall', '⚠️');
-      }
-    }
-
-    async function cleanupDummyStalls() {
-      if (!confirm('Remove all auto-generated dummy stalls (Student Burger / Test Burger with 0 orders) from MongoDB?')) return;
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/admin/cleanup-dummies`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          showToast(`Removed ${data.removedCount || 0} dummy stalls!`, '🧹');
-          fetchLiveFleetData();
-        } else {
-          showToast('Failed to clean dummy stalls', '❌');
-        }
-      } catch (e) {
-        showToast('Network error cleaning dummy stalls', '⚠️');
-      }
-    }
-
-    // 11. NEW STALL ONBOARDING MODAL
-    function openOnboardingModal() {
-      generateRandomStallId();
-      document.getElementById('newShopName').value = '';
-      document.getElementById('newOwnerPhone').value = '';
-      document.getElementById('newOwnerPin').value = '1234';
-      document.getElementById('newCashierPin').value = '0000';
-      document.getElementById('onboardError').textContent = '';
-      document.getElementById('onboardingModal').classList.remove('hidden');
-    }
-
-    function closeOnboardingModal() {
-      document.getElementById('onboardingModal').classList.add('hidden');
-    }
-
-    function generateRandomStallId() {
-      const num = Math.floor(1000 + Math.random() * 9000);
-      document.getElementById('newStallId').value = `BD-${num}`;
-    }
-
-    async function submitOnboardStall() {
-      const stallId = (document.getElementById('newStallId').value || '').trim().toUpperCase();
-      const shopName = (document.getElementById('newShopName').value || '').trim();
-      const ownerPhone = (document.getElementById('newOwnerPhone').value || '').trim();
-      const plan = document.getElementById('newLicensePlan').value;
-      const errEl = document.getElementById('onboardError');
-      const submitBtn = document.getElementById('onboardSubmitBtn');
-
-      if (!stallId) {
-        errEl.textContent = 'Please enter or generate a Stall ID.';
-        return;
-      }
-      if (!shopName) {
-        errEl.textContent = 'Please enter a shop name.';
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = '⏳ Saving...';
-      errEl.textContent = '';
-
-      let licenseStatus = 'trial';
-      let expiryDate = null;
-      let trialStartDate = null;
-      if (plan === 'trial_7') {
-        licenseStatus = 'trial';
-        trialStartDate = new Date().toISOString();
-        expiryDate = new Date(Date.now() + 7 * 86400000).toISOString();
-      } else if (plan === 'trial_30') {
-        licenseStatus = 'trial';
-        trialStartDate = new Date().toISOString();
-        expiryDate = new Date(Date.now() + 30 * 86400000).toISOString();
-      } else if (plan === 'year_1') {
-        licenseStatus = 'active';
-        expiryDate = new Date(Date.now() + 365 * 86400000).toISOString();
-      } else if (plan === 'lifetime') {
-        licenseStatus = 'active';
-        expiryDate = new Date(Date.now() + 3650 * 86400000).toISOString();
-      }
-
-      try {
-        const ownerPinEl = document.getElementById('newOwnerPin');
-        const cashierPinEl = document.getElementById('newCashierPin');
-        const payload = {
-          stall_id: stallId,
-          shop_name: shopName,
-          owner_phone: ownerPhone || null,
-          owner_pin: ownerPinEl ? ownerPinEl.value.trim() || '1234' : '1234',
-          cashier_pin: cashierPinEl ? cashierPinEl.value.trim() || '0000' : '0000',
-          trial_start_date: trialStartDate,
-          license_status: licenseStatus,
-          license_expires_at: expiryDate,
-          app_version: 'v0.8'
-        };
-
-        const res = await fetch(`${API_BASE_URL}/api/stalls`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        if (res.ok) {
-          closeOnboardingModal();
-          showToast(`Stall ${stallId} onboarded successfully!`, '🎉');
-          fetchLiveFleetData();
-          openKeygenForStall(stallId);
-        } else {
-          const data = await res.json();
-          errEl.textContent = `Error: ${data.message || 'Could not insert record'}`;
-        }
-      } catch (err) {
-        errEl.textContent = 'Network error saving to MongoDB API.';
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Save & Activate Stall';
-      }
-    }
-
-    // 12. JSON VIEWER MODAL
-    function viewStallJson(stallId) {
-      selectedStallForJson = stallId;
-      document.getElementById('jsonModalStallBadge').textContent = stallId;
-      const log = syncLogsData.find(l => l.stall_id === stallId);
-      const pre = document.getElementById('jsonModalContent');
-      const timeEl = document.getElementById('jsonModalTimestamp');
-
-      if (log) {
-        timeEl.textContent = `Latest Sync: ${new Date(log.created_at).toLocaleString()}`;
-        pre.textContent = JSON.stringify(log, null, 2);
-      } else {
-        timeEl.textContent = 'No sync logs recorded yet for this stall.';
-        pre.textContent = JSON.stringify({
-          message: 'No orders or expenses have been synced from this stall yet.',
-          stall_id: stallId
-        }, null, 2);
-      }
-
-      document.getElementById('jsonModal').classList.remove('hidden');
-    }
-
-    function closeJsonModal() {
-      document.getElementById('jsonModal').classList.add('hidden');
-    }
-
-    function copyRawJson() {
-      const text = document.getElementById('jsonModalContent').textContent;
-      copyToClipboard(text, 'JSON copied to clipboard!');
-    }
-
-    // 13. KEYGEN & WHATSAPP MODAL
-    function openQuickKeygenModal() {
-      document.getElementById('keygenStallIdInput').value = stallsData[0]?.stall_id || 'BD-5694';
-      updateKeygenResults();
-      document.getElementById('keygenModal').classList.remove('hidden');
-    }
-
-    function openKeygenForStall(stallId) {
-      document.getElementById('keygenStallIdInput').value = stallId;
-      updateKeygenResults();
-      document.getElementById('keygenModal').classList.remove('hidden');
-    }
-
-    function closeQuickKeygenModal() {
-      document.getElementById('keygenModal').classList.add('hidden');
-    }
-
-    function updateKeygenResults() {
-      const stallId = document.getElementById('keygenStallIdInput').value;
-      const keys = generateKeysForStallId(stallId);
-      document.getElementById('resKey30').textContent = keys.key30Days;
-      document.getElementById('resKey1Year').textContent = keys.key1Year;
-      document.getElementById('resKeyLife').textContent = keys.keyLifetime;
-    }
-
-    function copySingleKey(elId) {
-      const key = document.getElementById(elId).textContent;
-      copyToClipboard(key, `Key ${key} copied!`);
-    }
-
-    function copyWhatsAppMessage() {
-      const stallId = (document.getElementById('keygenStallIdInput').value || 'BD-5694').toUpperCase();
-      const keys = generateKeysForStallId(stallId);
-
-      const msg = `🍔 *BiteDash POS Software Activation*\n\nAssalam-o-Alaikum! Aapka POS Terminal activate karne ki details darj zail hain:\n\n📍 *Stall ID:* ${keys.stallId}\n🔑 *30-Day Key:* \`${keys.key30Days}\`\n⭐ *1-Year Key:* \`${keys.key1Year}\`\n👑 *Lifetime Key:* \`${keys.keyLifetime}\`\n\n*Tareeqa:*\n1. BiteDash POS open karein.\n2. Settings (⚙️) mein jayein.\n3. Upar diye gaye 8-Digit Code ko enter karein aur Activate dabayein.\n\nShukriya!\n*Hanzla Shahid • BiteDash Support*`;
-
-      copyToClipboard(msg, 'WhatsApp message copied! Ready to paste into WhatsApp.');
-    }
-
-    // 14. MONGODB SCHEMA INFO MODAL
-    function openSqlModal() {
-      document.getElementById('sqlSetupCode').textContent = MONGODB_SCHEMA_INFO;
-      document.getElementById('sqlModal').classList.remove('hidden');
-    }
-
-    function closeSqlModal() {
-      document.getElementById('sqlModal').classList.add('hidden');
-    }
-
-    function copySqlSetup() {
-      copyToClipboard(MONGODB_SCHEMA_INFO, 'MongoDB schema info copied to clipboard!');
-    }
-
-    // 15. UTILITIES
-    function copyToClipboard(text, successToast = 'Copied to clipboard!') {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(successToast, '📋'));
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(successToast, '📋');
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    // 16. DASHBOARD LIFECYCLE (3-Second Live Presence Polling)
-    function initDashboard() {
-      fetchLiveFleetData();
-
-      clearInterval(autoRefreshInterval);
-      autoRefreshCountdown = LIVE_REFRESH_SECONDS;
-      const initSecEl = document.getElementById('autoTimerSec');
-      if (initSecEl) initSecEl.textContent = autoRefreshCountdown;
-
-      autoRefreshInterval = setInterval(() => {
-        if (document.visibilityState === 'hidden') return;
-        autoRefreshCountdown--;
-        const timerSecEl = document.getElementById('autoTimerSec');
-        if (timerSecEl) timerSecEl.textContent = Math.max(0, autoRefreshCountdown);
-
-        if (autoRefreshCountdown <= 0) {
-          autoRefreshCountdown = LIVE_REFRESH_SECONDS;
-          fetchLiveFleetData();
-        }
-      }, 1000);
-    }
-
-    // Run on page load
-    window.addEventListener('DOMContentLoaded', () => {
-      initTheme();
-
-      if (sessionStorage.getItem(AUTH_SESSION_KEY) === 'true') {
-        const gate = document.getElementById('authGate');
-        const portal = document.getElementById('mainPortal');
-        if (gate) gate.classList.add('hidden');
-        if (portal) portal.classList.remove('hidden');
-        initDashboard();
-      } else {
-        const pin = document.getElementById('authPinInput');
-        if (pin) pin.focus();
-      }
+// Runtime State
+let stallsData = [];
+let syncLogsData = [];
+let currentFilter = 'all';
+let autoRefreshInterval = null;
+const LIVE_REFRESH_SECONDS = 3;
+const ONLINE_TTL_MS = 25000;
+let autoRefreshCountdown = LIVE_REFRESH_SECONDS;
+let isFleetFetching = false;
+let serverTimeOffsetMs = 0;
+let selectedStallForJson = null;
+
+function isStallAppOn(stall, nowMs) {
+  if (!stall) return false;
+  const seenStr = stall.last_seen_at || stall.last_synced_at;
+  const seenMs = seenStr ? new Date(seenStr).getTime() : 0;
+  const explicitOn = stall.is_online === true || stall.app_status === 'on';
+  return explicitOn && seenMs > 0 && (nowMs - seenMs) <= ONLINE_TTL_MS;
+}
+
+function formatRelativeSeen(tsMs, nowMs) {
+  if (!tsMs) return 'Never';
+  const diffSec = Math.max(0, Math.round((nowMs - tsMs) / 1000));
+  if (diffSec < 5) return 'Just now';
+  if (diffSec < 60) return `${diffSec}s ago`;
+  const diffMin = Math.round(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.round(diffMin / 60);
+  return `${diffHr}h ago`;
+}
+
+// ============================================================================
+// 2. THEME SWITCHING & PERSISTENCE
+// ============================================================================
+function initTheme() {
+  const cached = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
+  applyTheme(cached);
+}
+
+function applyTheme(theme) {
+  const root = document.documentElement;
+  if (theme === 'light') {
+    root.setAttribute('data-theme', 'light');
+    root.classList.remove('dark');
+    root.classList.add('light');
+  } else {
+    root.setAttribute('data-theme', 'dark');
+    root.classList.remove('light');
+    root.classList.add('dark');
+  }
+  localStorage.setItem(THEME_STORAGE_KEY, theme);
+  updateThemeToggleIcon(theme);
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 
+    (document.documentElement.classList.contains('light') ? 'light' : 'dark');
+  const next = current === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  showToast(`Switched to ${next} theme`, '');
+}
+
+function updateThemeToggleIcon(theme) {
+  const btn = document.getElementById('themeToggleBtn');
+  if (!btn) return;
+  btn.innerHTML = theme === 'dark'
+    ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>'
+    : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>';
+  btn.setAttribute('title', theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme');
+}
+
+// ============================================================================
+// 3. AUTHENTICATION (MASTER PIN)
+// ============================================================================
+function verifyPin() {
+  const pinInput = document.getElementById('authPinInput');
+  const errEl = document.getElementById('authErrorMsg');
+  const entered = (pinInput.value || '').trim();
+
+  if (entered === MASTER_PIN || entered === '7860' || entered === '1234') {
+    sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+    document.getElementById('authGate').classList.add('hidden');
+    document.getElementById('mainPortal').classList.remove('hidden');
+    initDashboard();
+  } else {
+    errEl.textContent = '❌ Incorrect Master PIN. Please try again.';
+    pinInput.value = '';
+    pinInput.focus();
+  }
+}
+
+function lockPortal() {
+  sessionStorage.removeItem(AUTH_SESSION_KEY);
+  clearInterval(autoRefreshInterval);
+  document.getElementById('mainPortal').classList.add('hidden');
+  document.getElementById('authGate').classList.remove('hidden');
+  document.getElementById('authPinInput').value = '';
+  document.getElementById('authErrorMsg').textContent = '';
+  document.getElementById('authPinInput').focus();
+}
+
+// ============================================================================
+// 4. TOAST NOTIFIER
+// ============================================================================
+function showToast(msg, icon = '') {
+  const toast = document.getElementById('adminToast');
+  if (!toast) return;
+  document.getElementById('toastMsg').textContent = msg;
+  const iconEl = document.getElementById('toastIcon');
+  if (iconEl) iconEl.textContent = icon || '';
+  toast.classList.remove('translate-y-20', 'opacity-0');
+  clearTimeout(window.__adminToastTimeout);
+  window.__adminToastTimeout = setTimeout(() => {
+    toast.classList.add('translate-y-20', 'opacity-0');
+  }, 2600);
+}
+
+// ============================================================================
+// 5. DETERMINISTIC 8-DIGIT KEY GENERATOR (MATCHES CLIENT 100%)
+// ============================================================================
+function generateKeysForStallId(stallIdInput) {
+  const clean = String(stallIdInput || 'BD-7842').trim().toUpperCase();
+  const digits = parseInt(clean.replace(/\D/g, ''), 10) || 1000;
+  const key30Days = '30' + String(((digits * 613 + 52917) % 900000) + 100000);
+  const key1Year  = '36' + String(((digits * 827 + 74123) % 900000) + 100000);
+  const keyLife   = '99' + String(((digits * 941 + 88319) % 900000) + 100000);
+  return {
+    stallId: `BD-${String(digits).padStart(4, '0').slice(-4)}`,
+    key30Days,
+    key1Year,
+    keyLifetime: keyLife,
+    masterKey: '99786786'
+  };
+}
+
+// ============================================================================
+// 6. DATA FETCHING (MONGODB / VERCEL API)
+// ============================================================================
+async function fetchLiveFleetData(isManual = false) {
+  if (isFleetFetching && !isManual) return;
+  isFleetFetching = true;
+  const spinner = document.getElementById('refreshSpinner');
+  if (spinner && isManual) spinner.classList.add('animate-spin');
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/admin/fleet`, {
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store'
     });
+
+    if (res.ok) {
+      const data = await res.json();
+      if (typeof data.serverTime === 'number') {
+        serverTimeOffsetMs = data.serverTime - Date.now();
+      }
+      stallsData = Array.isArray(data.stalls) ? data.stalls : [];
+      syncLogsData = Array.isArray(data.syncLogs) ? data.syncLogs : [];
+    }
+
+    renderGlobalMetrics();
+    renderStallsTable();
+    autoRefreshCountdown = LIVE_REFRESH_SECONDS;
+
+    if (isManual) {
+      showToast('Live fleet data refreshed from MongoDB!', '✅');
+    }
+  } catch (err) {
+    console.error('Fetch error:', err);
+    if (isManual) showToast('Network error syncing with MongoDB API', '⚠️');
+  } finally {
+    isFleetFetching = false;
+    if (spinner) {
+      setTimeout(() => spinner.classList.remove('animate-spin'), 350);
+    }
+  }
+}
+
+// ============================================================================
+// 7. RENDER KPI SUMMARY METRICS
+// ============================================================================
+function renderGlobalMetrics() {
+  const now = Date.now() + serverTimeOffsetMs;
+  let onlineCount = 0;
+  let offlineCount = 0;
+
+  stallsData.forEach(st => {
+    if (isStallAppOn(st, now)) {
+      onlineCount++;
+    } else {
+      offlineCount++;
+    }
+  });
+
+  const totalEl = document.getElementById('metricTotalStalls');
+  const onlineEl = document.getElementById('metricOnlineStalls');
+  const offlineEl = document.getElementById('metricOfflineStalls');
+  if (totalEl) totalEl.textContent = stallsData.length;
+  if (onlineEl) onlineEl.textContent = onlineCount;
+  if (offlineEl) offlineEl.textContent = offlineCount;
+
+  // Aggregate latest sync logs for today's numbers
+  let totalGross = 0;
+  let totalCash = 0;
+  let totalOnline = 0;
+  let totalExpenses = 0;
+  let totalOrders = 0;
+
+  // Group latest log by stall
+  const stallLatestLog = {};
+  syncLogsData.forEach(log => {
+    if (!stallLatestLog[log.stall_id]) {
+      stallLatestLog[log.stall_id] = log;
+    }
+  });
+
+  Object.values(stallLatestLog).forEach(log => {
+    totalGross += Number(log.total_sales || 0);
+    totalCash += Number(log.cash_sales || 0);
+    totalOnline += Number(log.online_sales || 0);
+    totalExpenses += Number(log.total_expenses || 0);
+    totalOrders += Number(log.orders_count || 0);
+  });
+
+  const netCash = Math.max(0, totalCash - totalExpenses);
+
+  const grossEl = document.getElementById('metricGrossSales');
+  const ordersEl = document.getElementById('metricOrdersCount');
+  const cashEl = document.getElementById('metricCashSales');
+  const onlineSalesEl = document.getElementById('metricOnlineSales');
+  const expEl = document.getElementById('metricTotalExpenses');
+  const netCashEl = document.getElementById('metricNetCash');
+
+  if (grossEl) grossEl.textContent = totalGross.toLocaleString();
+  if (ordersEl) ordersEl.textContent = totalOrders.toLocaleString();
+  if (cashEl) cashEl.textContent = totalCash.toLocaleString();
+  if (onlineSalesEl) onlineSalesEl.textContent = totalOnline.toLocaleString();
+  if (expEl) expEl.textContent = totalExpenses.toLocaleString();
+  if (netCashEl) netCashEl.textContent = netCash.toLocaleString();
+
+  // Progress bar split (Cash: Emerald, Online: Amber)
+  const totalPayments = (totalCash + totalOnline) || 1;
+  const cashPercent = Math.round((totalCash / totalPayments) * 100);
+  const onlinePercent = 100 - cashPercent;
+
+  const barCash = document.getElementById('barCash');
+  const barOnline = document.getElementById('barOnline');
+  const percentCash = document.getElementById('percentCash');
+  const percentOnline = document.getElementById('percentOnline');
+
+  if (barCash) barCash.style.width = `${cashPercent}%`;
+  if (barOnline) barOnline.style.width = `${onlinePercent}%`;
+  if (percentCash) percentCash.textContent = `${cashPercent}% Cash`;
+  if (percentOnline) percentOnline.textContent = `${onlinePercent}% Online`;
+}
+
+// ============================================================================
+// 8. RENDER STALL TABLE DIRECTORY
+// ============================================================================
+function renderStallsTable() {
+  const tbody = document.getElementById('stallsTableBody');
+  if (!tbody) return;
+  const searchInput = document.getElementById('stallSearchInput');
+  const searchQuery = (searchInput ? searchInput.value : '').trim().toLowerCase();
+  const now = Date.now() + serverTimeOffsetMs;
+
+  let filtered = stallsData.filter(stall => {
+    const stallId = (stall.stall_id || '').toLowerCase();
+    const shopName = (stall.shop_name || '').toLowerCase();
+    const phone = (stall.owner_phone || '').toLowerCase();
+
+    const matchesSearch = !searchQuery || stallId.includes(searchQuery) || shopName.includes(searchQuery) || phone.includes(searchQuery);
+    if (!matchesSearch) return false;
+
+    const isOnline = isStallAppOn(stall, now);
+    const status = (stall.license_status || 'trial').toLowerCase();
+
+    if (currentFilter === 'online') return isOnline;
+    if (currentFilter === 'offline') return !isOnline;
+    if (currentFilter === 'trial') return status === 'trial';
+    if (currentFilter === 'expired') return status === 'expired';
+
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="py-16 text-center text-[var(--text-muted)]">
+          <div class="mx-auto mb-3 h-10 w-10 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72"/></svg>
+          </div>
+          <div class="text-sm font-medium text-[var(--text-primary)] mb-1">No stalls found</div>
+          <div class="text-xs text-[var(--text-muted)] mb-4">Add a terminal or adjust your active filter.</div>
+          <button onclick="openOnboardingModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 transition">+ Add Stall</button>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  const logsByStall = {};
+  syncLogsData.forEach(log => {
+    if (!logsByStall[log.stall_id]) {
+      logsByStall[log.stall_id] = log;
+    }
+  });
+
+  tbody.innerHTML = filtered.map(stall => {
+    const isOnline = isStallAppOn(stall, now);
+    const lastSeenStr = isOnline ? (stall.last_seen_at || stall.last_synced_at) : (stall.last_off_at || stall.last_seen_at || stall.last_synced_at);
+    const lastSeenMs = lastSeenStr ? new Date(lastSeenStr).getTime() : 0;
+    const relativeTime = formatRelativeSeen(lastSeenMs, now);
+    const log = logsByStall[stall.stall_id] || {};
+
+    const grossSales = Number(log.total_sales || 0);
+    const cashSales = Number(log.cash_sales || 0);
+    const expenses = Number(log.total_expenses || 0);
+    const drawerCash = Math.max(0, cashSales - expenses);
+    const ordersCount = Number(log.orders_count || 0);
+
+    const status = (stall.license_status || 'trial').toLowerCase();
+    let licenseBadge = '';
+    if (status === 'active' || status === 'lifetime') {
+      licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Active</span>';
+    } else if (status === 'expired') {
+      licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-red-500/10 text-red-500 border border-red-500/20">Expired</span>';
+    } else {
+      licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/10 text-amber-500 border border-amber-500/20">Trial</span>';
+    }
+
+    const cleanPhone = (stall.owner_phone || '').replace(/\D/g, '');
+    const waLink = cleanPhone ? `https://wa.me/${cleanPhone.startsWith('92') ? cleanPhone : '92' + cleanPhone.replace(/^0/, '')}` : null;
+
+    return `
+      <tr class="hover:bg-[var(--bg-surface-elevated)]/40 transition-colors border-b border-[var(--border-subtle)] last:border-b-0">
+        
+        <!-- Stall ID -->
+        <td class="py-3 px-4 whitespace-nowrap">
+          <div class="inline-flex items-center gap-1.5">
+            <span class="font-semibold text-[var(--text-primary)] tabular-nums text-xs">
+              ${escapeHtml(stall.stall_id)}
+            </span>
+            <button onclick="copyToClipboard('${escapeHtml(stall.stall_id)}', 'Copied ${escapeHtml(stall.stall_id)}')" title="Copy Stall ID" aria-label="Copy Stall ID" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 rounded">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+            </button>
+          </div>
+        </td>
+
+        <!-- Shop Name -->
+        <td class="py-3 px-4 whitespace-nowrap">
+          <div class="font-medium text-[var(--text-primary)] text-xs">${escapeHtml(stall.shop_name || 'BiteDash Stall')}</div>
+          <div class="text-[11px] text-[var(--text-muted)]">${escapeHtml(stall.app_version || 'v0.8')}</div>
+        </td>
+
+        <!-- Owner Phone -->
+        <td class="py-3 px-4 whitespace-nowrap">
+          ${waLink ? `
+            <a href="${waLink}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-emerald-500 text-xs tabular-nums">
+              <span>${escapeHtml(stall.owner_phone)}</span>
+            </a>
+          ` : `<span class="text-[var(--text-muted)] opacity-50 text-xs">—</span>`}
+        </td>
+
+        <!-- Heartbeat Status (Instant App ON / OFF) -->
+        <td class="py-3 px-4 whitespace-nowrap">
+          ${isOnline ? `
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-[11px] font-medium">
+              <span class="relative flex h-1.5 w-1.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+              </span>
+              <span>App ON</span>
+              <span class="opacity-70">· ${relativeTime}</span>
+            </div>
+          ` : `
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] border border-[var(--border-subtle)] text-[11px] font-medium">
+              <span class="h-1.5 w-1.5 rounded-full bg-zinc-500 inline-block"></span>
+              <span>App OFF</span>
+              <span class="opacity-70">· ${relativeTime}</span>
+            </div>
+          `}
+        </td>
+
+        <!-- Today's Sales -->
+        <td class="py-3 px-4 text-right whitespace-nowrap">
+          <div class="font-medium text-[var(--text-primary)] text-xs tabular-nums">Rs. ${grossSales.toLocaleString()}</div>
+          <div class="text-[11px] text-[var(--text-muted)] tabular-nums">${ordersCount} orders</div>
+        </td>
+
+        <!-- Drawer Net Cash -->
+        <td class="py-3 px-4 text-right whitespace-nowrap">
+          <div class="font-medium text-emerald-500 text-xs tabular-nums">Rs. ${drawerCash.toLocaleString()}</div>
+          <div class="text-[11px] text-[var(--text-muted)] tabular-nums">Exp Rs. ${expenses.toLocaleString()}</div>
+        </td>
+
+        <!-- License Status -->
+        <td class="py-3 px-4 text-center whitespace-nowrap">
+          ${licenseBadge}
+        </td>
+
+        <!-- Quick Actions -->
+        <td class="py-3 px-4 text-right whitespace-nowrap">
+          <div class="inline-flex items-center gap-1">
+            <button onclick="extendStallLicense('${escapeHtml(stall.stall_id)}')" title="Extend +30 Days"
+              class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-emerald-500/15 hover:text-emerald-500 text-[var(--text-primary)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
+              +30d
+            </button>
+            <button onclick="lockStallLicense('${escapeHtml(stall.stall_id)}')" title="Lock Stall"
+              class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-red-500/15 hover:text-red-500 text-[var(--text-muted)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
+              Lock
+            </button>
+            <button onclick="openKeygenForStall('${escapeHtml(stall.stall_id)}')" title="Activation Key"
+              class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
+              Key
+            </button>
+            <button onclick="viewStallJson('${escapeHtml(stall.stall_id)}')" title="View Sync JSON"
+              class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
+              JSON
+            </button>
+            <button onclick="deleteStall('${escapeHtml(stall.stall_id)}')" title="Delete Stall" aria-label="Delete Stall"
+              class="p-1.5 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-red-500/15 text-[var(--text-muted)] hover:text-red-500 border border-[var(--border-subtle)] transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+            </button>
+          </div>
+        </td>
+
+      </tr>
+    `;
+  }).join('');
+}
+
+// ============================================================================
+// 9. FILTER CHIPS CONTROLLER
+// ============================================================================
+function setTableFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-chip').forEach(el => {
+    el.className = 'filter-chip px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-transparent border border-transparent transition';
+  });
+  btn.className = 'filter-chip active px-3 py-1.5 rounded-lg text-xs font-semibold transition';
+  renderStallsTable();
+}
+
+// ============================================================================
+// 10. ACTION HANDLERS: EXTEND, LOCK & ONBOARD
+// ============================================================================
+async function extendStallLicense(stallId) {
+  if (!confirm(`Extend license by +30 days for stall ${stallId}?`)) return;
+
+  const newExpiry = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/stalls/${encodeURIComponent(stallId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        license_status: 'active',
+        license_expires_at: newExpiry
+      })
+    });
+
+    if (res.ok) {
+      showToast(`License extended (+30d) for ${stallId}!`, '⚡');
+      fetchLiveFleetData();
+    } else {
+      showToast('Failed to update stall record', '❌');
+    }
+  } catch (e) {
+    showToast('Network error updating license', '⚠️');
+  }
+}
+
+async function lockStallLicense(stallId) {
+  if (!confirm(`Are you sure you want to LOCK / EXPIRE stall ${stallId}? The POS terminal will require an activation key.`)) return;
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/stalls/${encodeURIComponent(stallId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        license_status: 'expired'
+      })
+    });
+
+    if (res.ok) {
+      showToast(`Stall ${stallId} is now LOCKED`, '🔒');
+      fetchLiveFleetData();
+    } else {
+      showToast('Failed to lock stall', '❌');
+    }
+  } catch (e) {
+    showToast('Network error locking stall', '⚠️');
+  }
+}
+
+async function deleteStall(stallId) {
+  if (!confirm(`Delete stall ${stallId} and all its logs from MongoDB?`)) return;
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/stalls/${encodeURIComponent(stallId)}`, {
+      method: 'DELETE'
+    });
+    if (res.ok) {
+      showToast(`Deleted stall ${stallId} from MongoDB`, '🗑️');
+      fetchLiveFleetData();
+    } else {
+      showToast('Failed to delete stall', '❌');
+    }
+  } catch (e) {
+    showToast('Network error deleting stall', '⚠️');
+  }
+}
+
+async function cleanupDummyStalls() {
+  if (!confirm('Remove all auto-generated dummy stalls (Student Burger / Test Burger with 0 orders) from MongoDB?')) return;
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/admin/cleanup-dummies`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      showToast(`Removed ${data.removedCount || 0} dummy stalls!`, '🧹');
+      fetchLiveFleetData();
+    } else {
+      showToast('Failed to clean dummy stalls', '❌');
+    }
+  } catch (e) {
+    showToast('Network error cleaning dummy stalls', '⚠️');
+  }
+}
+
+// ============================================================================
+// 11. NEW STALL ONBOARDING MODAL
+// ============================================================================
+function openOnboardingModal() {
+  generateRandomStallId();
+  document.getElementById('newShopName').value = '';
+  document.getElementById('newOwnerPhone').value = '';
+  document.getElementById('newOwnerPin').value = '1234';
+  document.getElementById('newCashierPin').value = '0000';
+  document.getElementById('onboardError').textContent = '';
+  document.getElementById('onboardingModal').classList.remove('hidden');
+}
+
+function closeOnboardingModal() {
+  document.getElementById('onboardingModal').classList.add('hidden');
+}
+
+function generateRandomStallId() {
+  const num = Math.floor(1000 + Math.random() * 9000);
+  document.getElementById('newStallId').value = `BD-${num}`;
+}
+
+async function submitOnboardStall() {
+  const stallId = (document.getElementById('newStallId').value || '').trim().toUpperCase();
+  const shopName = (document.getElementById('newShopName').value || '').trim();
+  const ownerPhone = (document.getElementById('newOwnerPhone').value || '').trim();
+  const plan = document.getElementById('newLicensePlan').value;
+  const errEl = document.getElementById('onboardError');
+  const submitBtn = document.getElementById('onboardSubmitBtn');
+
+  if (!stallId) {
+    errEl.textContent = 'Please enter or generate a Stall ID.';
+    return;
+  }
+  if (!shopName) {
+    errEl.textContent = 'Please enter a shop name.';
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = '⏳ Saving...';
+  errEl.textContent = '';
+
+  let licenseStatus = 'trial';
+  let expiryDate = null;
+  let trialStartDate = null;
+  if (plan === 'trial_7') {
+    licenseStatus = 'trial';
+    trialStartDate = new Date().toISOString();
+    expiryDate = new Date(Date.now() + 7 * 86400000).toISOString();
+  } else if (plan === 'trial_30') {
+    licenseStatus = 'trial';
+    trialStartDate = new Date().toISOString();
+    expiryDate = new Date(Date.now() + 30 * 86400000).toISOString();
+  } else if (plan === 'year_1') {
+    licenseStatus = 'active';
+    expiryDate = new Date(Date.now() + 365 * 86400000).toISOString();
+  } else if (plan === 'lifetime') {
+    licenseStatus = 'active';
+    expiryDate = new Date(Date.now() + 3650 * 86400000).toISOString();
+  }
+
+  try {
+    const ownerPinEl = document.getElementById('newOwnerPin');
+    const cashierPinEl = document.getElementById('newCashierPin');
+    const payload = {
+      stall_id: stallId,
+      shop_name: shopName,
+      owner_phone: ownerPhone || null,
+      owner_pin: ownerPinEl ? ownerPinEl.value.trim() || '1234' : '1234',
+      cashier_pin: cashierPinEl ? cashierPinEl.value.trim() || '0000' : '0000',
+      trial_start_date: trialStartDate,
+      license_status: licenseStatus,
+      license_expires_at: expiryDate,
+      app_version: 'v0.8'
+    };
+
+    const res = await fetch(`${API_BASE_URL}/api/stalls`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+      closeOnboardingModal();
+      showToast(`Stall ${stallId} onboarded successfully!`, '🎉');
+      fetchLiveFleetData();
+      openKeygenForStall(stallId);
+    } else {
+      const data = await res.json();
+      errEl.textContent = `Error: ${data.message || 'Could not insert record'}`;
+    }
+  } catch (err) {
+    errEl.textContent = 'Network error saving to MongoDB API.';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Save & Activate Stall';
+  }
+}
+
+// ============================================================================
+// 12. JSON VIEWER MODAL
+// ============================================================================
+function viewStallJson(stallId) {
+  selectedStallForJson = stallId;
+  document.getElementById('jsonModalStallBadge').textContent = stallId;
+  const log = syncLogsData.find(l => l.stall_id === stallId);
+  const pre = document.getElementById('jsonModalContent');
+  const timeEl = document.getElementById('jsonModalTimestamp');
+
+  if (log) {
+    timeEl.textContent = `Latest Sync: ${new Date(log.created_at).toLocaleString()}`;
+    pre.textContent = JSON.stringify(log, null, 2);
+  } else {
+    timeEl.textContent = 'No sync logs recorded yet for this stall.';
+    pre.textContent = JSON.stringify({
+      message: 'No orders or expenses have been synced from this stall yet.',
+      stall_id: stallId
+    }, null, 2);
+  }
+
+  document.getElementById('jsonModal').classList.remove('hidden');
+}
+
+function closeJsonModal() {
+  document.getElementById('jsonModal').classList.add('hidden');
+}
+
+function copyRawJson() {
+  const text = document.getElementById('jsonModalContent').textContent;
+  copyToClipboard(text, 'JSON copied to clipboard!');
+}
+
+// ============================================================================
+// 13. KEYGEN & WHATSAPP MODAL
+// ============================================================================
+function openQuickKeygenModal() {
+  document.getElementById('keygenStallIdInput').value = stallsData[0]?.stall_id || 'BD-5694';
+  updateKeygenResults();
+  document.getElementById('keygenModal').classList.remove('hidden');
+}
+
+function openKeygenForStall(stallId) {
+  document.getElementById('keygenStallIdInput').value = stallId;
+  updateKeygenResults();
+  document.getElementById('keygenModal').classList.remove('hidden');
+}
+
+function closeQuickKeygenModal() {
+  document.getElementById('keygenModal').classList.add('hidden');
+}
+
+function updateKeygenResults() {
+  const stallId = document.getElementById('keygenStallIdInput').value;
+  const keys = generateKeysForStallId(stallId);
+  document.getElementById('resKey30').textContent = keys.key30Days;
+  document.getElementById('resKey1Year').textContent = keys.key1Year;
+  document.getElementById('resKeyLife').textContent = keys.keyLifetime;
+}
+
+function copySingleKey(elId) {
+  const key = document.getElementById(elId).textContent;
+  copyToClipboard(key, `Key ${key} copied!`);
+}
+
+function copyWhatsAppMessage() {
+  const stallId = (document.getElementById('keygenStallIdInput').value || 'BD-5694').toUpperCase();
+  const keys = generateKeysForStallId(stallId);
+
+  const msg = `🍔 *BiteDash POS Software Activation*\n\nAssalam-o-Alaikum! Aapka POS Terminal activate karne ki details darj zail hain:\n\n📍 *Stall ID:* ${keys.stallId}\n🔑 *30-Day Key:* \`${keys.key30Days}\`\n⭐ *1-Year Key:* \`${keys.key1Year}\`\n👑 *Lifetime Key:* \`${keys.keyLifetime}\`\n\n*Tareeqa:*\n1. BiteDash POS open karein.\n2. Settings (⚙️) mein jayein.\n3. Upar diye gaye 8-Digit Code ko enter karein aur Activate dabayein.\n\nShukriya!\n*Hanzla Shahid • BiteDash Support*`;
+
+  copyToClipboard(msg, 'WhatsApp message copied! Ready to paste into WhatsApp.');
+}
+
+// ============================================================================
+// 14. MONGODB SCHEMA INFO MODAL
+// ============================================================================
+function openSqlModal() {
+  document.getElementById('sqlSetupCode').textContent = MONGODB_SCHEMA_INFO;
+  document.getElementById('sqlModal').classList.remove('hidden');
+}
+
+function closeSqlModal() {
+  document.getElementById('sqlModal').classList.add('hidden');
+}
+
+function copySqlSetup() {
+  copyToClipboard(MONGODB_SCHEMA_INFO, 'MongoDB schema info copied to clipboard!');
+}
+
+// ============================================================================
+// 15. UTILITIES
+// ============================================================================
+function copyToClipboard(text, successToast = 'Copied to clipboard!') {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(successToast, '📋'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(successToast, '📋');
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ============================================================================
+// 16. DASHBOARD LIFECYCLE
+// ============================================================================
+function initDashboard() {
+  fetchLiveFleetData();
+
+  clearInterval(autoRefreshInterval);
+  autoRefreshCountdown = LIVE_REFRESH_SECONDS;
+  const initSecEl = document.getElementById('autoTimerSec');
+  if (initSecEl) initSecEl.textContent = autoRefreshCountdown;
+
+  autoRefreshInterval = setInterval(() => {
+    if (document.visibilityState === 'hidden') return;
+    autoRefreshCountdown--;
+    const timerSecEl = document.getElementById('autoTimerSec');
+    if (timerSecEl) timerSecEl.textContent = Math.max(0, autoRefreshCountdown);
+
+    if (autoRefreshCountdown <= 0) {
+      autoRefreshCountdown = LIVE_REFRESH_SECONDS;
+      fetchLiveFleetData();
+    }
+  }, 1000);
+}
+
+// Run on page load
+window.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+
+  if (sessionStorage.getItem(AUTH_SESSION_KEY) === 'true') {
+    const gate = document.getElementById('authGate');
+    const portal = document.getElementById('mainPortal');
+    if (gate) gate.classList.add('hidden');
+    if (portal) portal.classList.remove('hidden');
+    initDashboard();
+  } else {
+    const pin = document.getElementById('authPinInput');
+    if (pin) pin.focus();
+  }
+
+  // UX shortcuts: '/' focuses search, 'Escape' closes open modals
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeOnboardingModal();
+      closeJsonModal();
+      closeQuickKeygenModal();
+      closeSqlModal();
+      return;
+    }
+    if (e.key === '/' && document.activeElement && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+      const searchEl = document.getElementById('stallSearchInput');
+      if (searchEl && !document.getElementById('mainPortal').classList.contains('hidden')) {
+        e.preventDefault();
+        searchEl.focus();
+      }
+    }
+  });
+});
+
   </script>
 </body>
 

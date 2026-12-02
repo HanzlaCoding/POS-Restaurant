@@ -112,13 +112,15 @@ function toggleTheme() {
     (document.documentElement.classList.contains('light') ? 'light' : 'dark');
   const next = current === 'dark' ? 'light' : 'dark';
   applyTheme(next);
-  showToast(`Switched to ${next.toUpperCase()} theme`, next === 'dark' ? '🌙' : '☀️');
+  showToast(`Switched to ${next} theme`, '');
 }
 
 function updateThemeToggleIcon(theme) {
   const btn = document.getElementById('themeToggleBtn');
   if (!btn) return;
-  btn.innerHTML = theme === 'dark' ? '<span>☀️</span>' : '<span>🌙</span>';
+  btn.innerHTML = theme === 'dark'
+    ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>'
+    : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>';
   btn.setAttribute('title', theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme');
 }
 
@@ -155,16 +157,17 @@ function lockPortal() {
 // ============================================================================
 // 4. TOAST NOTIFIER
 // ============================================================================
-function showToast(msg, icon = '⚡') {
+function showToast(msg, icon = '') {
   const toast = document.getElementById('adminToast');
   if (!toast) return;
   document.getElementById('toastMsg').textContent = msg;
-  document.getElementById('toastIcon').textContent = icon;
+  const iconEl = document.getElementById('toastIcon');
+  if (iconEl) iconEl.textContent = icon || '';
   toast.classList.remove('translate-y-20', 'opacity-0');
   clearTimeout(window.__adminToastTimeout);
   window.__adminToastTimeout = setTimeout(() => {
     toast.classList.add('translate-y-20', 'opacity-0');
-  }, 3000);
+  }, 2600);
 }
 
 // ============================================================================
@@ -337,9 +340,13 @@ function renderStallsTable() {
   if (filtered.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="8" class="py-12 text-center text-[var(--text-muted)]">
-          <div class="text-2xl mb-1">🔍</div>
-          <div>No stalls found matching criteria. Click <button onclick="openOnboardingModal()" class="text-amber-400 font-bold underline">Onboard Stall</button> to add one.</div>
+        <td colspan="8" class="py-16 text-center text-[var(--text-muted)]">
+          <div class="mx-auto mb-3 h-10 w-10 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72"/></svg>
+          </div>
+          <div class="text-sm font-medium text-[var(--text-primary)] mb-1">No stalls found</div>
+          <div class="text-xs text-[var(--text-muted)] mb-4">Add a terminal or adjust your active filter.</div>
+          <button onclick="openOnboardingModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 transition">+ Add Stall</button>
         </td>
       </tr>
     `;
@@ -368,105 +375,106 @@ function renderStallsTable() {
 
     const status = (stall.license_status || 'trial').toLowerCase();
     let licenseBadge = '';
-    if (status === 'active') {
-      licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Active</span>';
+    if (status === 'active' || status === 'lifetime') {
+      licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Active</span>';
     } else if (status === 'expired') {
-      licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-red-500/10 text-red-500 border border-red-500/20">Expired</span>';
+      licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-red-500/10 text-red-500 border border-red-500/20">Expired</span>';
     } else {
-      licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">Trial</span>';
+      licenseBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/10 text-amber-500 border border-amber-500/20">Trial</span>';
     }
 
     const cleanPhone = (stall.owner_phone || '').replace(/\D/g, '');
     const waLink = cleanPhone ? `https://wa.me/${cleanPhone.startsWith('92') ? cleanPhone : '92' + cleanPhone.replace(/^0/, '')}` : null;
 
     return `
-      <tr class="hover:bg-[var(--bg-surface-elevated)]/50 transition-colors border-b border-[var(--border-subtle)]">
+      <tr class="hover:bg-[var(--bg-surface-elevated)]/40 transition-colors border-b border-[var(--border-subtle)] last:border-b-0">
         
         <!-- Stall ID -->
-        <td class="py-3.5 px-4 whitespace-nowrap">
+        <td class="py-3 px-4 whitespace-nowrap">
           <div class="inline-flex items-center gap-1.5">
-            <span class="font-mono font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/25 text-xs">
+            <span class="font-semibold text-[var(--text-primary)] tabular-nums text-xs">
               ${escapeHtml(stall.stall_id)}
             </span>
-            <button onclick="copyToClipboard('${escapeHtml(stall.stall_id)}', 'Stall ID copied!')" title="Copy ID" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs">📋</button>
+            <button onclick="copyToClipboard('${escapeHtml(stall.stall_id)}', 'Copied ${escapeHtml(stall.stall_id)}')" title="Copy Stall ID" aria-label="Copy Stall ID" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 rounded">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+            </button>
           </div>
         </td>
 
         <!-- Shop Name -->
-        <td class="py-3.5 px-4 whitespace-nowrap">
-          <div class="font-bold text-[var(--text-primary)] text-sm">${escapeHtml(stall.shop_name || 'BiteDash Stall')}</div>
-          <div class="text-[11px] text-[var(--text-muted)] font-mono">App: ${escapeHtml(stall.app_version || 'v2.0')}</div>
+        <td class="py-3 px-4 whitespace-nowrap">
+          <div class="font-medium text-[var(--text-primary)] text-xs">${escapeHtml(stall.shop_name || 'BiteDash Stall')}</div>
+          <div class="text-[11px] text-[var(--text-muted)]">${escapeHtml(stall.app_version || 'v0.8')}</div>
         </td>
 
         <!-- Owner Phone -->
-        <td class="py-3.5 px-4 whitespace-nowrap">
+        <td class="py-3 px-4 whitespace-nowrap">
           ${waLink ? `
-            <a href="${waLink}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-emerald-500 font-mono text-xs">
-              <span>📱 ${escapeHtml(stall.owner_phone)}</span>
-              <span class="text-[10px] text-emerald-500 font-bold">(WA)</span>
+            <a href="${waLink}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-emerald-500 text-xs tabular-nums">
+              <span>${escapeHtml(stall.owner_phone)}</span>
             </a>
-          ` : `<span class="text-[var(--text-muted)] opacity-50 font-mono text-xs">--</span>`}
+          ` : `<span class="text-[var(--text-muted)] opacity-50 text-xs">—</span>`}
         </td>
 
         <!-- Heartbeat Status (Instant App ON / OFF) -->
-        <td class="py-3.5 px-4 whitespace-nowrap">
+        <td class="py-3 px-4 whitespace-nowrap">
           ${isOnline ? `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
-              <span class="relative flex h-2 w-2">
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-[11px] font-medium">
+              <span class="relative flex h-1.5 w-1.5">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
               </span>
-              <span>APP ON</span>
-              <span class="text-[10px] opacity-80">(${relativeTime})</span>
+              <span>App ON</span>
+              <span class="opacity-70">· ${relativeTime}</span>
             </div>
           ` : `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 text-xs font-semibold">
-              <span class="h-2 w-2 rounded-full bg-red-500 inline-block"></span>
-              <span>APP OFF</span>
-              <span class="text-[10px] opacity-75">(${relativeTime})</span>
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] border border-[var(--border-subtle)] text-[11px] font-medium">
+              <span class="h-1.5 w-1.5 rounded-full bg-zinc-500 inline-block"></span>
+              <span>App OFF</span>
+              <span class="opacity-70">· ${relativeTime}</span>
             </div>
           `}
         </td>
 
         <!-- Today's Sales -->
-        <td class="py-3.5 px-4 text-right whitespace-nowrap">
-          <div class="font-bold font-mono text-[var(--text-primary)] text-xs">Rs. ${grossSales.toLocaleString()}</div>
-          <div class="text-[10px] text-[var(--text-muted)] font-mono">${ordersCount} Orders</div>
+        <td class="py-3 px-4 text-right whitespace-nowrap">
+          <div class="font-medium text-[var(--text-primary)] text-xs tabular-nums">Rs. ${grossSales.toLocaleString()}</div>
+          <div class="text-[11px] text-[var(--text-muted)] tabular-nums">${ordersCount} orders</div>
         </td>
 
         <!-- Drawer Net Cash -->
-        <td class="py-3.5 px-4 text-right whitespace-nowrap">
-          <div class="font-bold font-mono text-emerald-500 text-xs">Rs. ${drawerCash.toLocaleString()}</div>
-          <div class="text-[10px] text-[var(--text-muted)] font-mono">Exp: Rs. ${expenses.toLocaleString()}</div>
+        <td class="py-3 px-4 text-right whitespace-nowrap">
+          <div class="font-medium text-emerald-500 text-xs tabular-nums">Rs. ${drawerCash.toLocaleString()}</div>
+          <div class="text-[11px] text-[var(--text-muted)] tabular-nums">Exp Rs. ${expenses.toLocaleString()}</div>
         </td>
 
         <!-- License Status -->
-        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+        <td class="py-3 px-4 text-center whitespace-nowrap">
           ${licenseBadge}
         </td>
 
         <!-- Quick Actions -->
-        <td class="py-3.5 px-4 text-center whitespace-nowrap">
-          <div class="inline-flex items-center gap-1.5">
+        <td class="py-3 px-4 text-right whitespace-nowrap">
+          <div class="inline-flex items-center gap-1">
             <button onclick="extendStallLicense('${escapeHtml(stall.stall_id)}')" title="Extend +30 Days"
-              class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 border border-emerald-500/30 text-xs font-bold transition">
-              ⚡ +30d
+              class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-emerald-500/15 hover:text-emerald-500 text-[var(--text-primary)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
+              +30d
             </button>
-            <button onclick="lockStallLicense('${escapeHtml(stall.stall_id)}')" title="Lock / Expire Stall"
-              class="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 text-xs font-bold transition">
-              🔒 Lock
+            <button onclick="lockStallLicense('${escapeHtml(stall.stall_id)}')" title="Lock Stall"
+              class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-red-500/15 hover:text-red-500 text-[var(--text-muted)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
+              Lock
             </button>
-            <button onclick="openKeygenForStall('${escapeHtml(stall.stall_id)}')" title="Keygen &amp; WhatsApp"
-              class="px-2.5 py-1 rounded-lg bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-bold transition">
-              🔑 Key
+            <button onclick="openKeygenForStall('${escapeHtml(stall.stall_id)}')" title="Activation Key"
+              class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
+              Key
             </button>
-            <button onclick="viewStallJson('${escapeHtml(stall.stall_id)}')" title="View Synced JSON"
-              class="px-2.5 py-1 rounded-lg bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-semibold transition">
-              📄 JSON
+            <button onclick="viewStallJson('${escapeHtml(stall.stall_id)}')" title="View Sync JSON"
+              class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
+              JSON
             </button>
-            <button onclick="deleteStall('${escapeHtml(stall.stall_id)}')" title="Delete Stall from MongoDB"
-              class="px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-xs font-bold transition">
-              🗑️
+            <button onclick="deleteStall('${escapeHtml(stall.stall_id)}')" title="Delete Stall" aria-label="Delete Stall"
+              class="p-1.5 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-red-500/15 text-[var(--text-muted)] hover:text-red-500 border border-[var(--border-subtle)] transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
             </button>
           </div>
         </td>
@@ -482,9 +490,9 @@ function renderStallsTable() {
 function setTableFilter(filter, btn) {
   currentFilter = filter;
   document.querySelectorAll('.filter-chip').forEach(el => {
-    el.className = 'filter-chip px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs transition';
+    el.className = 'filter-chip px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-transparent border border-transparent transition';
   });
-  btn.className = 'filter-chip active px-3 py-1.5 rounded-lg font-black bg-[#FBBF24] text-[#09090B] border border-[#FBBF24] text-xs shadow-sm transition';
+  btn.className = 'filter-chip active px-3 py-1.5 rounded-lg text-xs font-semibold transition';
   renderStallsTable();
 }
 
@@ -828,4 +836,22 @@ window.addEventListener('DOMContentLoaded', () => {
     const pin = document.getElementById('authPinInput');
     if (pin) pin.focus();
   }
+
+  // UX shortcuts: '/' focuses search, 'Escape' closes open modals
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeOnboardingModal();
+      closeJsonModal();
+      closeQuickKeygenModal();
+      closeSqlModal();
+      return;
+    }
+    if (e.key === '/' && document.activeElement && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+      const searchEl = document.getElementById('stallSearchInput');
+      if (searchEl && !document.getElementById('mainPortal').classList.contains('hidden')) {
+        e.preventDefault();
+        searchEl.focus();
+      }
+    }
+  });
 });
