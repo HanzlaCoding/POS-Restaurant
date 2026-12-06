@@ -697,11 +697,62 @@ app.post('/api/stalls/sync', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'stall_id is required' });
     }
 
-    await Stall.findOneAndUpdate(
+    const stallDoc = await Stall.findOne({ stall_id: cleanStallId });
+    if (!stallDoc) {
+      return res.status(404).json({ ok: false, found: false, deleted: true, error: 'Stall not registered' });
+    }
+
+    const authoritativeShopName = String(stallDoc.shop_name || payload.shop_name || 'Student Burger').trim();
+
+    const rawOrders = Array.isArray(payload.orders_json) ? payload.orders_json : [];
+    const cleanOrders = rawOrders
+      .filter(ord => {
+        if (!ord || typeof ord !== 'object') return false;
+        if (ord.stall_id && String(ord.stall_id).trim().toUpperCase() !== cleanStallId) return false;
+        return true;
+      })
+      .map(ord => ({
+        ...ord,
+        stall_id: cleanStallId,
+        shop_name: authoritativeShopName
+      }));
+
+    const rawExpenses = Array.isArray(payload.expenses_json) ? payload.expenses_json : [];
+    const cleanExpenses = rawExpenses
+      .filter(ex => {
+        if (!ex || typeof ex !== 'object') return false;
+        if (ex.stall_id && String(ex.stall_id).trim().toUpperCase() !== cleanStallId) return false;
+        return true;
+      })
+      .map(ex => ({
+        ...ex,
+        stall_id: cleanStallId,
+        shop_name: authoritativeShopName
+      }));
+
+    let cashSales = 0;
+    let onlineSales = 0;
+    cleanOrders.forEach(ord => {
+      const amt = Number(ord.total) || 0;
+      if (ord.paymentMode === 'online') {
+        onlineSales += amt;
+      } else {
+        cashSales += amt;
+      }
+    });
+    const totalSales = rawOrders.length > 0 ? (cashSales + onlineSales) : (Number(payload.total_sales) || 0);
+    const computedCash = rawOrders.length > 0 ? cashSales : (Number(payload.cash_sales) || 0);
+    const computedOnline = rawOrders.length > 0 ? onlineSales : (Number(payload.online_sales) || 0);
+    const totalExpenses = rawExpenses.length > 0
+      ? cleanExpenses.reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0)
+      : (Number(payload.total_expenses) || 0);
+    const netCash = computedCash - totalExpenses;
+    const ordersCount = rawOrders.length > 0 ? cleanOrders.length : (Number(payload.orders_count) || 0);
+
+    await Stall.updateOne(
       { stall_id: cleanStallId },
       {
         $set: {
-          shop_name: payload.shop_name || 'Student Burger',
           is_online: true,
           app_status: 'on',
           last_seen_at: new Date(),
@@ -712,21 +763,21 @@ app.post('/api/stalls/sync', async (req, res) => {
 
     const logDoc = await StallSyncLog.create({
       stall_id: cleanStallId,
-      shop_name: payload.shop_name || 'Student Burger',
-      total_sales: Number(payload.total_sales) || 0,
-      total_expenses: Number(payload.total_expenses) || 0,
-      net_cash: Number(payload.net_cash) || 0,
-      cash_sales: Number(payload.cash_sales) || 0,
-      online_sales: Number(payload.online_sales) || 0,
-      orders_count: Number(payload.orders_count) || 0,
+      shop_name: authoritativeShopName,
+      total_sales: totalSales,
+      total_expenses: totalExpenses,
+      net_cash: netCash,
+      cash_sales: computedCash,
+      online_sales: computedOnline,
+      orders_count: ordersCount,
       void_count: Number(payload.void_count) || 0,
       reprint_count: Number(payload.reprint_count) || 0,
-      orders_json: Array.isArray(payload.orders_json) ? payload.orders_json : [],
-      expenses_json: Array.isArray(payload.expenses_json) ? payload.expenses_json : [],
+      orders_json: cleanOrders,
+      expenses_json: cleanExpenses,
       created_at: new Date()
     });
 
-    return res.status(201).json({ ok: true, id: logDoc._id });
+    return res.status(201).json({ ok: true, id: logDoc._id, shop_name: authoritativeShopName });
   } catch (err) {
     console.error('[POST /api/stalls/sync] Error:', err.message);
     return res.status(500).json({ ok: false, error: err.message });

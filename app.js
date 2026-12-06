@@ -26,6 +26,7 @@ const LICENSE_STATE_STORAGE_KEY = 'bitedash_license_state';
 const SESSION_STORAGE_KEY = 'bitedash_session';
 const SYNC_QUEUE_KEY = 'bitedash_sync_queue';
 const SYNC_OUTBOX_KEY = 'bitedash_sync_outbox';
+const CONFIG_DIRTY_KEY = 'bitedash_config_dirty';
 
 // Live Vercel Express + MongoDB Backend URL (Required for Capacitor APK)
 const API_BASE_URL = "https://pos-restaurant-dun.vercel.app";
@@ -113,13 +114,53 @@ function normalizeMenuItem(raw, idx = 0) {
   return normalized;
 }
 
+function getActiveStallId() {
+  try {
+    const rawSess = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (rawSess) {
+      const parsed = JSON.parse(rawSess);
+      if (parsed && parsed.stallId) return String(parsed.stallId).trim().toUpperCase();
+    }
+    const stored = localStorage.getItem(STALL_ID_STORAGE_KEY) || localStorage.getItem('stall_id') || '';
+    return stored ? String(stored).trim().toUpperCase() : '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function scopedKey(baseKey, stallIdOverride) {
+  const id = (stallIdOverride || getActiveStallId() || 'GUEST').trim().toUpperCase();
+  return `${baseKey}__${id}`;
+}
+
+function resetInMemoryPosState() {
+  state.cart = {};
+  state.token = 1;
+  state.customer = '';
+  state.paymentMode = 'cash';
+  state.uncertainToken = null;
+  state.drawerOpen = false;
+  state.ordersToday = [];
+  state.expenses = [];
+  state.audit = {
+    totalOrdersCount: 0,
+    voidedOrdersCount: 0,
+    voidedOrdersAmount: 0,
+    reprintCount: 0
+  };
+  state.lastPrintedOrder = null;
+  shopConfig = { ...DEFAULT_SHOP_CONFIG };
+  MENU_ITEMS = DEFAULT_MENU_ITEMS.map((it, idx) => normalizeMenuItem(it, idx));
+}
+
 function getOwnerPin() {
   try {
-    const stored = localStorage.getItem(OWNER_PIN_KEY);
+    const key = scopedKey(OWNER_PIN_KEY);
+    const stored = localStorage.getItem(key);
     if (stored && /^\d{4}$/.test(stored.trim())) {
       return stored.trim();
     }
-    localStorage.setItem(OWNER_PIN_KEY, '1234');
+    localStorage.setItem(key, '1234');
   } catch (e) {}
   return '1234';
 }
@@ -128,13 +169,13 @@ function setOwnerPin(newPin) {
   const clean = String(newPin || '').trim();
   if (!/^\d{4}$/.test(clean)) return false;
   try {
-    localStorage.setItem(OWNER_PIN_KEY, clean);
+    localStorage.setItem(scopedKey(OWNER_PIN_KEY), clean);
   } catch (e) {}
   return true;
 }
 
 function getOrCreateStallId() {
-  let stallId = localStorage.getItem(STALL_ID_STORAGE_KEY) || localStorage.getItem('stall_id');
+  let stallId = getActiveStallId();
   if (!stallId || !/^BD-\d{4}$/.test(stallId)) {
     const randNum = Math.floor(1000 + Math.random() * 9000);
     stallId = `BD-${randNum}`;
@@ -148,9 +189,10 @@ function getOrCreateStallId() {
 
 function loadShopAndMenuConfig() {
   try {
-    getOwnerPin(); // Ensure default '1234' is initialized
+    getOwnerPin(); // Ensure default '1234' is initialized for active stall
 
-    const rawCfg = localStorage.getItem(SHOP_CONFIG_KEY);
+    const cfgKey = scopedKey(SHOP_CONFIG_KEY);
+    const rawCfg = localStorage.getItem(cfgKey);
     if (rawCfg) {
       const parsedCfg = JSON.parse(rawCfg);
       if (parsedCfg && typeof parsedCfg === 'object') {
@@ -162,17 +204,20 @@ function loadShopAndMenuConfig() {
         };
       }
     } else {
-      localStorage.setItem(SHOP_CONFIG_KEY, JSON.stringify(shopConfig));
+      shopConfig = { ...DEFAULT_SHOP_CONFIG };
+      localStorage.setItem(cfgKey, JSON.stringify(shopConfig));
     }
 
-    const rawMenu = localStorage.getItem(MENU_ITEMS_KEY);
+    const menuKey = scopedKey(MENU_ITEMS_KEY);
+    const rawMenu = localStorage.getItem(menuKey);
     if (rawMenu) {
       const parsedMenu = JSON.parse(rawMenu);
       if (Array.isArray(parsedMenu) && parsedMenu.length > 0) {
         MENU_ITEMS = parsedMenu.map((it, idx) => normalizeMenuItem(it, idx));
       }
     } else {
-      localStorage.setItem(MENU_ITEMS_KEY, JSON.stringify(MENU_ITEMS));
+      MENU_ITEMS = DEFAULT_MENU_ITEMS.map((it, idx) => normalizeMenuItem(it, idx));
+      localStorage.setItem(menuKey, JSON.stringify(MENU_ITEMS));
     }
   } catch (e) {
     console.warn('Could not load shop/menu config:', e);
@@ -181,8 +226,20 @@ function loadShopAndMenuConfig() {
 }
 
 function saveShopConfigToStorage(skipCloudBackup = false) {
+  const stallId = getActiveStallId();
   try {
-    localStorage.setItem(SHOP_CONFIG_KEY, JSON.stringify(shopConfig));
+    localStorage.setItem(scopedKey(SHOP_CONFIG_KEY, stallId), JSON.stringify(shopConfig));
+    const rawSess = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (rawSess) {
+      const parsedSess = JSON.parse(rawSess);
+      if (parsedSess && (!stallId || String(parsedSess.stallId || '').trim().toUpperCase() === stallId)) {
+        parsedSess.shopName = shopConfig.shopName || parsedSess.shopName;
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(parsedSess));
+      }
+    }
+    if (!skipCloudBackup && stallId) {
+      localStorage.setItem(scopedKey(CONFIG_DIRTY_KEY, stallId), String(Date.now()));
+    }
   } catch (e) {}
   applyShopBrandingToDOM();
   if (!skipCloudBackup) {
@@ -191,8 +248,12 @@ function saveShopConfigToStorage(skipCloudBackup = false) {
 }
 
 function saveMenuItemsToStorage(skipCloudBackup = false) {
+  const stallId = getActiveStallId();
   try {
-    localStorage.setItem(MENU_ITEMS_KEY, JSON.stringify(MENU_ITEMS));
+    localStorage.setItem(scopedKey(MENU_ITEMS_KEY, stallId), JSON.stringify(MENU_ITEMS));
+    if (!skipCloudBackup && stallId) {
+      localStorage.setItem(scopedKey(CONFIG_DIRTY_KEY, stallId), String(Date.now()));
+    }
   } catch (e) {}
   if (!skipCloudBackup) {
     backupMenuAndConfigToCloud();
@@ -200,10 +261,12 @@ function saveMenuItemsToStorage(skipCloudBackup = false) {
 }
 
 async function backupMenuAndConfigToCloud() {
-  if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
+  const session = getActiveSession();
+  const stallId = (session && session.stallId) ? String(session.stallId).trim().toUpperCase() : getActiveStallId();
+  if (!stallId) return false;
   try {
-    const stallId = getOrCreateStallId();
-    await fetch(`${API_BASE_URL}/api/backup/menu`, {
+    const res = await fetch(`${API_BASE_URL}/api/backup/menu`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -214,7 +277,14 @@ async function backupMenuAndConfigToCloud() {
       }),
       keepalive: true
     }).catch(() => null);
+    if (res && res.ok) {
+      try {
+        localStorage.removeItem(scopedKey(CONFIG_DIRTY_KEY, stallId));
+      } catch (e) {}
+      return true;
+    }
   } catch (e) {}
+  return false;
 }
 
 function applyShopBrandingToDOM() {
@@ -299,12 +369,21 @@ function switchLoginGatewayTab(mode) {
 }
 
 function forceResetDeletedStallSession(reason) {
+  const prevStallId = getActiveStallId();
   try {
     localStorage.removeItem(SESSION_STORAGE_KEY);
     localStorage.removeItem(LICENSE_STATE_STORAGE_KEY);
+    if (prevStallId) {
+      localStorage.removeItem(scopedKey(LICENSE_STATE_STORAGE_KEY, prevStallId));
+    }
     localStorage.removeItem(STALL_ID_STORAGE_KEY);
     localStorage.removeItem('stall_id');
   } catch (e) {}
+
+  resetInMemoryPosState();
+  if (typeof renderMenu === 'function') renderMenu();
+  if (typeof updateUI === 'function') updateUI();
+  if (typeof applyShopBrandingToDOM === 'function') applyShopBrandingToDOM();
 
   const lockOverlay = document.getElementById('licenseLockOverlay');
   if (lockOverlay) lockOverlay.classList.remove('locked');
@@ -386,11 +465,13 @@ async function handleLoginGatewaySubmit() {
   if (errEl) errEl.textContent = '';
 
   let role = 'cashier';
-  let shopName = shopConfig.shopName || 'Student Burger';
-  let ownerPin = getOwnerPin() || '1234';
-  let cashierPin = localStorage.getItem('bitedash_cashier_pin') || '0000';
+  let ownerPin = localStorage.getItem(scopedKey(OWNER_PIN_KEY, rawCode)) || '1234';
+  let cashierPin = localStorage.getItem(scopedKey('bitedash_cashier_pin', rawCode)) || '0000';
+  let shopName = 'Student Burger';
   let serverValidatedRole = null;
   let verifiedOnline = false;
+  let serverStallData = null;
+  let serverAuthData = null;
 
   // Online-first verification against MongoDB API
   if (typeof navigator !== 'undefined' && navigator.onLine) {
@@ -427,45 +508,15 @@ async function handleLoginGatewaySubmit() {
       if (res && res.ok) {
         verifiedOnline = true;
         const data = await res.json();
+        serverAuthData = data;
         if (data && data.role) {
           serverValidatedRole = data.role;
         }
         if (data && data.stall) {
-          const stall = data.stall;
-          if (stall.shop_config && typeof stall.shop_config === 'object' && Object.keys(stall.shop_config).length > 0) {
-            shopConfig = { ...shopConfig, ...stall.shop_config };
-          }
-          if (stall.shop_name) {
-            shopName = stall.shop_name;
-            shopConfig.shopName = shopName;
-          }
-          if (stall.owner_phone !== undefined) {
-            shopConfig.phone = stall.owner_phone || '';
-          }
-          if (stall.owner_pin) {
-            ownerPin = String(stall.owner_pin).trim();
-            setOwnerPin(ownerPin);
-          }
-          if (stall.cashier_pin) {
-            cashierPin = String(stall.cashier_pin).trim();
-            localStorage.setItem('bitedash_cashier_pin', cashierPin);
-          }
-          if (stall.menu_items && Array.isArray(stall.menu_items) && stall.menu_items.length > 0) {
-            MENU_ITEMS = stall.menu_items.map((it, idx) => normalizeMenuItem(it, idx));
-            saveMenuItemsToStorage(true);
-            renderMenu();
-          }
-          saveShopConfigToStorage(true);
-        }
-        if (data && typeof data.licenseExpiryDate === 'number') {
-          saveLicenseData({
-            stallId: rawCode,
-            deviceId: await getPersistentDeviceId(),
-            trialStartDate: data.trialStartDate || Date.now(),
-            licenseExpiryDate: data.licenseExpiryDate,
-            licenseStatus: data.licenseStatus || (data.locked ? 'expired' : 'trial'),
-            planLabel: data.locked ? 'Trial Expired' : (data.licenseStatus === 'trial' ? '7-Day Free Trial' : 'Active Pro License')
-          });
+          serverStallData = data.stall;
+          if (data.stall.shop_name) shopName = data.stall.shop_name;
+          if (data.stall.owner_pin) ownerPin = String(data.stall.owner_pin).trim();
+          if (data.stall.cashier_pin) cashierPin = String(data.stall.cashier_pin).trim();
         }
       }
     } catch (e) {
@@ -477,8 +528,12 @@ async function handleLoginGatewaySubmit() {
   if (verifiedOnline && serverValidatedRole) {
     role = serverValidatedRole;
   } else {
+    const hasOfflineCreds = Boolean(
+      localStorage.getItem(scopedKey(OWNER_PIN_KEY, rawCode)) ||
+      localStorage.getItem(scopedKey('bitedash_cashier_pin', rawCode))
+    );
     const cachedStallId = localStorage.getItem('bitedash_stall_id');
-    if (!cachedStallId || cachedStallId !== rawCode) {
+    if (!hasOfflineCreds && cachedStallId !== rawCode) {
       btn.disabled = false;
       btn.textContent = '🚀 Start POS Counter / لاگ ان';
       if (errEl) {
@@ -500,25 +555,69 @@ async function handleLoginGatewaySubmit() {
     }
   }
 
+  // Switch active shop cleanly: reset in-memory state first, bind Stall ID/Session, then load ONLY this shop's data
+  resetInMemoryPosState();
   localStorage.setItem('bitedash_stall_id', rawCode);
   localStorage.setItem('stall_id', rawCode);
-  const session = {
+  const initialSession = {
     stallId: rawCode,
-    shopName: shopConfig.shopName || shopName,
+    shopName: shopName,
     role: role,
     loginAt: new Date().toISOString()
   };
-  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(initialSession));
+
+  loadPersistedState();
+
+  if (serverStallData) {
+    if (serverStallData.shop_config && typeof serverStallData.shop_config === 'object' && Object.keys(serverStallData.shop_config).length > 0) {
+      shopConfig = { ...shopConfig, ...serverStallData.shop_config };
+    }
+    if (serverStallData.shop_name) {
+      shopName = serverStallData.shop_name;
+      shopConfig.shopName = shopName;
+    }
+    if (serverStallData.owner_phone !== undefined) {
+      shopConfig.phone = serverStallData.owner_phone || '';
+    }
+    setOwnerPin(ownerPin);
+    localStorage.setItem(scopedKey('bitedash_cashier_pin', rawCode), cashierPin);
+    if (serverStallData.menu_items && Array.isArray(serverStallData.menu_items) && serverStallData.menu_items.length > 0) {
+      MENU_ITEMS = serverStallData.menu_items.map((it, idx) => normalizeMenuItem(it, idx));
+      saveMenuItemsToStorage(true);
+    }
+    saveShopConfigToStorage(true);
+  }
+
+  if (serverAuthData && typeof serverAuthData.licenseExpiryDate === 'number') {
+    saveLicenseData({
+      stallId: rawCode,
+      deviceId: await getPersistentDeviceId(),
+      trialStartDate: serverAuthData.trialStartDate || Date.now(),
+      licenseExpiryDate: serverAuthData.licenseExpiryDate,
+      licenseStatus: serverAuthData.licenseStatus || (serverAuthData.locked ? 'expired' : 'trial'),
+      planLabel: serverAuthData.locked ? 'Trial Expired' : (serverAuthData.licenseStatus === 'trial' ? '7-Day Free Trial' : 'Active Pro License')
+    });
+  }
+
+  const finalShopName = shopConfig.shopName || shopName;
+  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+    stallId: rawCode,
+    shopName: finalShopName,
+    role: role,
+    loginAt: initialSession.loginAt
+  }));
 
   currentRole = role;
   document.getElementById('loginGatewayOverlay').classList.add('hidden');
+  renderMenu();
   applyShopBrandingToDOM();
   applyRoleUI();
   enforceLicenseLockUI();
   updateUI();
   btn.disabled = false;
   btn.textContent = '🚀 Start POS Counter / لاگ ان';
-  showToast(`Welcome! Logged in as ${role === 'owner' ? '👑 Owner' : '👤 Cashier'}`, 'success');
+  showToast(`Welcome ${finalShopName}! (${role === 'owner' ? '👑 Owner' : '👤 Cashier'})`, 'success');
   syncToCloud();
   sendAppPresence(true, false);
 }
@@ -581,25 +680,28 @@ async function handleRegisterGatewaySubmit() {
     }
 
     const stall = data.stall;
-    const assignedStallId = stall.stall_id;
+    const assignedStallId = String(stall.stall_id || '').trim().toUpperCase();
+    const resolvedShopName = stall.shop_name || shopName;
 
-    shopConfig = {
-      ...shopConfig,
-      shopName: stall.shop_name || shopName,
-      phone: stall.owner_phone || phone
-    };
-    setOwnerPin(ownerPin);
-    localStorage.setItem('bitedash_cashier_pin', stall.cashier_pin || '0000');
-    saveShopConfigToStorage(true);
-
+    resetInMemoryPosState();
     localStorage.setItem('bitedash_stall_id', assignedStallId);
     localStorage.setItem('stall_id', assignedStallId);
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
       stallId: assignedStallId,
-      shopName: shopConfig.shopName,
+      shopName: resolvedShopName,
       role: 'owner',
       loginAt: new Date().toISOString()
     }));
+
+    loadPersistedState();
+    shopConfig = {
+      ...shopConfig,
+      shopName: resolvedShopName,
+      phone: stall.owner_phone || phone
+    };
+    setOwnerPin(ownerPin);
+    localStorage.setItem(scopedKey('bitedash_cashier_pin', assignedStallId), stall.cashier_pin || '0000');
+    saveShopConfigToStorage(true);
 
     if (typeof data.licenseExpiryDate === 'number') {
       saveLicenseData({
@@ -614,6 +716,7 @@ async function handleRegisterGatewaySubmit() {
 
     currentRole = 'owner';
     document.getElementById('loginGatewayOverlay').classList.add('hidden');
+    renderMenu();
     applyShopBrandingToDOM();
     applyRoleUI();
     enforceLicenseLockUI();
@@ -638,6 +741,10 @@ function logoutSession() {
   if (confirm('Logout & Switch Shop? Current session will be closed.')) {
     sendAppPresence(false, true);
     localStorage.removeItem(SESSION_STORAGE_KEY);
+    resetInMemoryPosState();
+    if (typeof renderMenu === 'function') renderMenu();
+    if (typeof applyShopBrandingToDOM === 'function') applyShopBrandingToDOM();
+    if (typeof updateUI === 'function') updateUI();
     closeSettingsModal();
     const loginOverlay = document.getElementById('loginGatewayOverlay');
     if (loginOverlay) {
@@ -749,10 +856,10 @@ function savePrinterMac(address, name) {
 function saveAuditState() {
   try {
     state.audit.totalOrdersCount = Array.isArray(state.ordersToday) ? state.ordersToday.length : 0;
-    localStorage.setItem('totalOrdersCount', String(state.audit.totalOrdersCount));
-    localStorage.setItem('voidedOrdersCount', String(state.audit.voidedOrdersCount || 0));
-    localStorage.setItem('reprintCount', String(state.audit.reprintCount || 0));
-    localStorage.setItem(AUDIT_TODAY_KEY, JSON.stringify(state.audit));
+    localStorage.setItem(scopedKey('totalOrdersCount'), String(state.audit.totalOrdersCount));
+    localStorage.setItem(scopedKey('voidedOrdersCount'), String(state.audit.voidedOrdersCount || 0));
+    localStorage.setItem(scopedKey('reprintCount'), String(state.audit.reprintCount || 0));
+    localStorage.setItem(scopedKey(AUDIT_TODAY_KEY), JSON.stringify(state.audit));
   } catch (e) {}
 }
 
@@ -760,13 +867,15 @@ function loadPersistedState() {
   try {
     loadShopAndMenuConfig();
 
-    // 1. Load draft cart & uncertain state
-    const raw = localStorage.getItem(STORAGE_KEY);
+    // 1. Load draft cart & uncertain state (per-shop scoped)
+    state.cart = {};
+    state.customer = '';
+    state.uncertainToken = null;
+    const raw = localStorage.getItem(scopedKey(STORAGE_KEY));
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
         if (parsed.cart && typeof parsed.cart === 'object') {
-          state.cart = {};
           MENU_ITEMS.forEach(item => {
             const q = Number(parsed.cart[item.id] || 0);
             if (Number.isInteger(q) && q > 0) {
@@ -783,26 +892,29 @@ function loadPersistedState() {
       }
     }
 
-    // 2. Load Token
-    const storedToken = Number(localStorage.getItem(TOKEN_STORAGE_KEY));
+    // 2. Load Token (per-shop scoped)
+    const tokenKey = scopedKey(TOKEN_STORAGE_KEY);
+    const storedToken = Number(localStorage.getItem(tokenKey));
     if (Number.isInteger(storedToken) && storedToken >= 1) {
       state.token = storedToken;
     } else {
       state.token = 1;
-      localStorage.setItem(TOKEN_STORAGE_KEY, '1');
+      localStorage.setItem(tokenKey, '1');
     }
 
-    // 3. Load Confirmed Orders
-    const rawOrders = localStorage.getItem(ORDERS_TODAY_KEY);
+    // 3. Load Confirmed Orders (per-shop scoped)
+    state.ordersToday = [];
+    const activeId = getActiveStallId();
+    const rawOrders = localStorage.getItem(scopedKey(ORDERS_TODAY_KEY));
     if (rawOrders) {
       const parsedOrders = JSON.parse(rawOrders);
       if (Array.isArray(parsedOrders)) {
-        state.ordersToday = parsedOrders;
+        state.ordersToday = parsedOrders.filter(o => !o || !o.stall_id || !activeId || o.stall_id === activeId);
       }
     }
 
-    // 4. Load Audit Counters
-    const rawAudit = localStorage.getItem(AUDIT_TODAY_KEY);
+    // 4. Load Audit Counters (per-shop scoped)
+    const rawAudit = localStorage.getItem(scopedKey(AUDIT_TODAY_KEY));
     if (rawAudit) {
       const parsedAudit = JSON.parse(rawAudit);
       if (parsedAudit && typeof parsedAudit === 'object') {
@@ -816,15 +928,16 @@ function loadPersistedState() {
     } else {
       state.audit = {
         totalOrdersCount: state.ordersToday.length,
-        voidedOrdersCount: Number(localStorage.getItem('voidedOrdersCount') || 0),
+        voidedOrdersCount: Number(localStorage.getItem(scopedKey('voidedOrdersCount')) || 0),
         voidedOrdersAmount: 0,
-        reprintCount: Number(localStorage.getItem('reprintCount') || 0)
+        reprintCount: Number(localStorage.getItem(scopedKey('reprintCount')) || 0)
       };
     }
     saveAuditState();
 
-    // 5. Load Last Printed Order
-    const rawLastOrder = localStorage.getItem(LAST_PRINTED_ORDER_KEY);
+    // 5. Load Last Printed Order (per-shop scoped)
+    state.lastPrintedOrder = null;
+    const rawLastOrder = localStorage.getItem(scopedKey(LAST_PRINTED_ORDER_KEY));
     if (rawLastOrder) {
       const parsedLast = JSON.parse(rawLastOrder);
       if (parsedLast && typeof parsedLast === 'object' && Array.isArray(parsedLast.items)) {
@@ -832,16 +945,17 @@ function loadPersistedState() {
       }
     }
 
-    // 6. Load Expenses
-    const rawExpenses = localStorage.getItem(EXPENSES_KEY);
+    // 6. Load Expenses (per-shop scoped)
+    state.expenses = [];
+    const expKey = scopedKey(EXPENSES_KEY);
+    const rawExpenses = localStorage.getItem(expKey);
     if (rawExpenses) {
       const parsedExp = JSON.parse(rawExpenses);
       if (Array.isArray(parsedExp)) {
-        state.expenses = parsedExp;
+        state.expenses = parsedExp.filter(ex => !ex || !ex.stall_id || !activeId || ex.stall_id === activeId);
       }
     } else {
-      state.expenses = [];
-      localStorage.setItem(EXPENSES_KEY, '[]');
+      localStorage.setItem(expKey, '[]');
     }
   } catch (e) {
     console.warn('Could not restore persisted POS state:', e);
@@ -850,14 +964,14 @@ function loadPersistedState() {
 
 function saveExpensesToStorage() {
   try {
-    localStorage.setItem(EXPENSES_KEY, JSON.stringify(state.expenses));
+    localStorage.setItem(scopedKey(EXPENSES_KEY), JSON.stringify(state.expenses));
   } catch (e) {}
 }
 
 function savePersistedState() {
   try {
-    localStorage.setItem(TOKEN_STORAGE_KEY, String(state.token));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    localStorage.setItem(scopedKey(TOKEN_STORAGE_KEY), String(state.token));
+    localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify({
       cart: state.cart,
       token: state.token,
       customer: state.customer,
@@ -868,7 +982,7 @@ function savePersistedState() {
 
 function saveOrdersToday() {
   try {
-    localStorage.setItem(ORDERS_TODAY_KEY, JSON.stringify(state.ordersToday));
+    localStorage.setItem(scopedKey(ORDERS_TODAY_KEY), JSON.stringify(state.ordersToday));
   } catch (e) {}
   saveAuditState();
 }
@@ -969,9 +1083,13 @@ function recordConfirmedOrderToHisaab(printedToken) {
   if (itemsCount === 0) return;
 
   const nowTs = Date.now();
+  const activeStallId = getActiveStallId();
+  const activeShopName = (shopConfig && shopConfig.shopName) ? shopConfig.shopName : 'Student Burger';
   const record = {
-    sync_id: `ord_${nowTs}_${printedToken}`,
+    sync_id: `ord_${activeStallId || 'GUEST'}_${nowTs}_${printedToken}`,
     sync_status: 'pending',
+    stall_id: activeStallId,
+    shop_name: activeShopName,
     token: printedToken,
     timestamp: nowTs,
     time: formatTime12Hour(new Date(nowTs)),
@@ -985,7 +1103,7 @@ function recordConfirmedOrderToHisaab(printedToken) {
   state.ordersToday.push(record);
   state.lastPrintedOrder = record;
   try {
-    localStorage.setItem(LAST_PRINTED_ORDER_KEY, JSON.stringify(record));
+    localStorage.setItem(scopedKey(LAST_PRINTED_ORDER_KEY), JSON.stringify(record));
   } catch (e) {}
   saveOrdersToday();
   enqueueCloudSyncRecord('order', record);
@@ -1502,9 +1620,13 @@ async function executeResetDayAndToken() {
       state.audit.voidedOrdersCount > 0 ||
       state.audit.reprintCount > 0
     ) {
+      const activeStallId = getActiveStallId();
+      const activeShopName = (shopConfig && shopConfig.shopName) ? shopConfig.shopName : 'Student Burger';
       const archivePayload = {
-        sync_id: `dayclose_${Date.now()}`,
+        sync_id: `dayclose_${activeStallId || 'GUEST'}_${Date.now()}`,
         sync_status: 'pending',
+        stall_id: activeStallId,
+        shop_name: activeShopName,
         archivedAt: new Date().toISOString(),
         lastToken: state.token,
         summary: {
@@ -1519,7 +1641,7 @@ async function executeResetDayAndToken() {
         expenses: state.expenses,
         audit: state.audit
       };
-      localStorage.setItem(ORDERS_ARCHIVE_KEY, JSON.stringify(archivePayload));
+      localStorage.setItem(scopedKey(ORDERS_ARCHIVE_KEY), JSON.stringify(archivePayload));
       enqueueCloudSyncRecord('day_close', archivePayload);
       scheduleDebouncedCloudSync();
     }
@@ -1538,7 +1660,7 @@ async function executeResetDayAndToken() {
     reprintCount: 0
   };
   try {
-    localStorage.removeItem(LAST_PRINTED_ORDER_KEY);
+    localStorage.removeItem(scopedKey(LAST_PRINTED_ORDER_KEY));
   } catch (e) {}
   savePersistedState();
   saveOrdersToday();
@@ -2083,9 +2205,19 @@ async function syncPrinterStatusFromBridge() {
   const banner = document.getElementById('printerStatusBanner');
   const stateText = document.getElementById('modalPrinterStateText');
   const hintText = document.getElementById('modalPrinterHintText');
+  const guideBox = document.getElementById('printerSetupGuide');
+  const guideTitle = document.getElementById('printerGuideTitle');
+  const guideSteps = document.getElementById('printerGuideSteps');
   const connectBtn = document.getElementById('connectPrinterModalBtn');
   const testBtn = document.getElementById('testPrintBtn');
   const disconnectBtn = document.getElementById('disconnectPrinterBtn');
+  const openBtBtn = document.getElementById('openBtSettingsBtn');
+
+  const setGuide = (state, title, stepsHtml) => {
+    if (guideBox) guideBox.dataset.state = state;
+    if (guideTitle) guideTitle.textContent = title;
+    if (guideSteps) guideSteps.innerHTML = stepsHtml;
+  };
 
   if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected && bleCharacteristic) {
     const name = bleDevice.name || 'Bluetooth Printer';
@@ -2093,21 +2225,34 @@ async function syncPrinterStatusFromBridge() {
     if (banner) banner.dataset.tone = 'connected';
     if (stateText) stateText.textContent = '🟢 Printer Connected';
     if (hintText) hintText.textContent = `${name} — Ready to print`;
+    if (guideBox) guideBox.style.display = 'none';
     if (connectBtn) {
       connectBtn.disabled = false;
-      connectBtn.textContent = '🔗 Connect Bluetooth Printer';
+      connectBtn.textContent = '🔄 Switch / Reconnect Printer';
       connectBtn.style.opacity = '1';
     }
     if (testBtn) testBtn.disabled = false;
-    if (disconnectBtn) disconnectBtn.disabled = false;
+    if (disconnectBtn) {
+      disconnectBtn.disabled = false;
+      disconnectBtn.style.display = 'flex';
+    }
     return;
   }
+
+  if (guideBox) guideBox.style.display = 'flex';
+  if (disconnectBtn) disconnectBtn.style.display = 'none';
 
   if (!bridge || typeof bridge.getStatus !== 'function') {
     setPrinterStatus('disconnected');
     if (banner) banner.dataset.tone = 'idle';
     if (stateText) stateText.textContent = '🔴 Printer Not Connected';
-    if (hintText) hintText.textContent = 'Turn on printer & tap Connect';
+    if (hintText) hintText.textContent = 'Turn on Bluetooth & printer, then tap Connect';
+    setGuide(
+      'info',
+      '📋 Quick Connect Guide',
+      '<span>1. Turn ON phone <strong>Bluetooth</strong> and turn ON printer.</span>' +
+      '<span>2. Tap <strong>Connect Bluetooth Printer</strong> below and pick your printer.</span>'
+    );
     if (connectBtn) {
       connectBtn.disabled = false;
       connectBtn.textContent = '🔗 Connect Bluetooth Printer';
@@ -2121,33 +2266,80 @@ async function syncPrinterStatusFromBridge() {
   try {
     const status = await bridge.getStatus();
     const isConn = Boolean(status.connected);
+    const hasPerm = status.permissionGranted !== false;
+    const btEnabled = Boolean(status.bluetoothEnabled);
 
     if (isConn) {
       stopAutoReconnect();
-      const printerName = status.name || getSavedPrinterMac() || 'Bluetooth Printer';
+      const printerName = status.deviceName || status.name || getSavedPrinterMac() || 'Bluetooth Printer';
       setPrinterStatus('ready');
       if (banner) banner.dataset.tone = 'connected';
       if (stateText) stateText.textContent = '🟢 Printer Connected';
       if (hintText) hintText.textContent = `${printerName} — Ready to print`;
+      if (guideBox) guideBox.style.display = 'none';
       if (connectBtn) {
         connectBtn.disabled = false;
-        connectBtn.textContent = '🔗 Connect Bluetooth Printer';
+        connectBtn.textContent = '🔄 Reconnect / Switch Printer';
         connectBtn.style.opacity = '1';
       }
       if (testBtn) testBtn.disabled = false;
-      if (disconnectBtn) disconnectBtn.disabled = false;
+      if (disconnectBtn) {
+        disconnectBtn.disabled = false;
+        disconnectBtn.style.display = 'flex';
+      }
+    } else if (!hasPerm) {
+      setPrinterStatus('disconnected');
+      if (banner) banner.dataset.tone = 'searching';
+      if (stateText) stateText.textContent = '🔓 Bluetooth Permission Needed';
+      if (hintText) hintText.textContent = 'Tap button below & allow Nearby Devices';
+      setGuide(
+        'warn',
+        '⚠️ Step 1: Allow Bluetooth Permission',
+        '<span>• Tap <strong>Allow Bluetooth Access</strong> below.</span>' +
+        '<span>• Select <strong>Allow</strong> when Android asks for Nearby Devices.</span>'
+      );
+      if (connectBtn) {
+        connectBtn.disabled = false;
+        connectBtn.textContent = '🔓 Allow Bluetooth Access';
+      }
+      if (testBtn) testBtn.disabled = true;
+    } else if (!btEnabled) {
+      setPrinterStatus('disconnected');
+      if (banner) banner.dataset.tone = 'searching';
+      if (stateText) stateText.textContent = '📶 Phone Bluetooth is OFF';
+      if (hintText) hintText.textContent = 'Bluetooth band hai — button daba kar ON karein';
+      setGuide(
+        'warn',
+        '📶 Pehle Phone Bluetooth ON Karein',
+        '<span>1. Niche <strong>Turn ON Bluetooth</strong> par tap karein (ya ⚙️ BT Settings).</span>' +
+        '<span>2. Printer ka power ON rakhein (blue light on ho).</span>' +
+        '<span>3. First time ho to Settings mein printer pair karke wapas app par aayein.</span>'
+      );
+      if (connectBtn) {
+        connectBtn.disabled = false;
+        connectBtn.textContent = '📶 Turn ON Bluetooth';
+      }
+      if (openBtBtn) openBtBtn.style.display = 'flex';
+      if (testBtn) testBtn.disabled = true;
     } else {
       if (reconnectInterval) {
         setPrinterStatus('reconnecting');
-        if (banner) banner.dataset.tone = 'connecting';
+        if (banner) banner.dataset.tone = 'searching';
         if (stateText) stateText.textContent = '⏳ Reconnecting Printer...';
-        if (hintText) hintText.textContent = 'Turn on printer & tap Connect';
+        if (hintText) hintText.textContent = 'Keep printer powered ON nearby';
       } else {
         setPrinterStatus('disconnected');
         if (banner) banner.dataset.tone = 'idle';
         if (stateText) stateText.textContent = '🔴 Printer Not Connected';
-        if (hintText) hintText.textContent = 'Turn on printer & tap Connect';
+        if (hintText) hintText.textContent = 'Bluetooth ON hai — Connect par tap karein';
       }
+      setGuide(
+        'info',
+        '✅ Bluetooth ON — Ready to Pair/Connect',
+        '<span>1. Printer power ON rakhein.</span>' +
+        '<span>2. Pehli baar hai to <strong>⚙️ BT Settings</strong> mein ja kar printer <strong>Pair</strong> karein (PIN: 0000 ya 1234).</span>' +
+        '<span>3. Phir <strong>Connect Bluetooth Printer</strong> tap karein.</span>'
+      );
       if (connectBtn) {
         connectBtn.disabled = false;
         connectBtn.textContent = '🔗 Connect Bluetooth Printer';
@@ -2215,11 +2407,41 @@ async function handleConnectPrinterModalClick() {
 
   if (bridge && typeof bridge.isNative === 'function' && bridge.isNative()) {
     connectPrinterModalBtn.disabled = true;
-    connectPrinterModalBtn.textContent = '⏳ Connecting...';
+    connectPrinterModalBtn.textContent = '⏳ Checking Bluetooth...';
     try {
+      let status = typeof bridge.getStatus === 'function' ? await bridge.getStatus() : { permissionGranted: true, bluetoothEnabled: true };
+
+      // Step 1: Request Nearby Devices permission if missing
+      if (status.permissionGranted === false && typeof bridge.requestPermissions === 'function') {
+        await bridge.requestPermissions();
+        status = await bridge.getStatus();
+      }
+
+      // Step 2: Prompt user to enable Bluetooth directly (or open BT Settings)
+      if (!status.bluetoothEnabled) {
+        if (typeof bridge.enableBluetooth === 'function') {
+          const enableRes = await bridge.enableBluetooth().catch(() => ({ enabled: false }));
+          status = await bridge.getStatus();
+          if (!status.bluetoothEnabled && !enableRes.fallbackOpenedSettings) {
+            showToast('📶 Bluetooth ON karein aur wapas app par aayein', 'info');
+            await triggerOpenBluetoothSettings();
+            return;
+          }
+        } else {
+          showToast('📶 Pehle Bluetooth ON karein, phir dubara tap karein', 'info');
+          await triggerOpenBluetoothSettings();
+          return;
+        }
+        if (!status.bluetoothEnabled) {
+          showToast('📶 Bluetooth ON karne ke baad dubara Connect dabaein', 'info');
+          return;
+        }
+      }
+
+      connectPrinterModalBtn.textContent = '⏳ Connecting Printer...';
       const devices = await bridge.listBondedDevices();
       if (!Array.isArray(devices) || devices.length === 0) {
-        showToast('Printer nazdeek rakhein aur dubara try karein', 'error');
+        showToast('Pehle Bluetooth Settings mein apna Printer Pair karein (PIN: 0000 ya 1234)', 'info');
         await triggerOpenBluetoothSettings();
         return;
       }
@@ -2236,10 +2458,17 @@ async function handleConnectPrinterModalClick() {
         closePrinterModal();
       }
     } catch (err) {
-      showToast(getFriendlyPrinterErrorMessage(err), 'error');
+      const lowerMsg = String((err && err.message) || '').toLowerCase();
+      if (lowerMsg.includes('turned off') || lowerMsg.includes('bt_disabled')) {
+        showToast('📶 Bluetooth ON karein — Settings open ho rahi hain', 'info');
+        await triggerOpenBluetoothSettings();
+      } else if (lowerMsg.includes('permission')) {
+        showToast('🔓 Nearby Devices / Bluetooth permission Allow karein', 'error');
+      } else {
+        showToast(getFriendlyPrinterErrorMessage(err), 'error');
+      }
     } finally {
       connectPrinterModalBtn.disabled = false;
-      connectPrinterModalBtn.textContent = '🔗 Connect Bluetooth Printer';
       await syncPrinterStatusFromBridge();
     }
     return;
@@ -2256,7 +2485,6 @@ async function handleConnectPrinterModalClick() {
     showToast(getFriendlyPrinterErrorMessage(err), 'error');
   } finally {
     connectPrinterModalBtn.disabled = false;
-    connectPrinterModalBtn.textContent = '🔗 Connect Bluetooth Printer';
     await syncPrinterStatusFromBridge();
   }
 }
@@ -2664,8 +2892,9 @@ async function getPersistentDeviceId() {
 function getLicenseData() {
   const stallId = getOrCreateStallId();
   const deviceId = localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '';
+  const licKey = scopedKey(LICENSE_STATE_STORAGE_KEY, stallId);
   try {
-    const raw = localStorage.getItem(LICENSE_STATE_STORAGE_KEY);
+    const raw = localStorage.getItem(licKey);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed.licenseExpiryDate === 'number') {
@@ -2703,12 +2932,13 @@ function getLicenseData() {
     licenseStatus: 'trial',
     planLabel: '7-Day Free Trial'
   };
-  localStorage.setItem(LICENSE_STATE_STORAGE_KEY, JSON.stringify(initialData));
+  localStorage.setItem(licKey, JSON.stringify(initialData));
   return initialData;
 }
 
 function saveLicenseData(data) {
-  localStorage.setItem(LICENSE_STATE_STORAGE_KEY, JSON.stringify(data));
+  const targetStall = (data && data.stallId) ? data.stallId : getActiveStallId();
+  localStorage.setItem(scopedKey(LICENSE_STATE_STORAGE_KEY, targetStall), JSON.stringify(data));
 }
 
 function isLicenseExpired() {
@@ -2962,8 +3192,9 @@ async function mirrorOutboxRecordToIdb(entry) {
 }
 
 function loadSyncQueue() {
+  const key = scopedKey(SYNC_QUEUE_KEY);
   try {
-    const raw = localStorage.getItem(SYNC_QUEUE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
@@ -2976,7 +3207,7 @@ function loadSyncQueue() {
   } catch (e) {}
   const initialQueue = { orders: [], expenses: [] };
   try {
-    localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(initialQueue));
+    localStorage.setItem(key, JSON.stringify(initialQueue));
   } catch (e) {}
   return initialQueue;
 }
@@ -2987,13 +3218,13 @@ function saveSyncQueue(queueObj) {
     expenses: Array.isArray(queueObj && queueObj.expenses) ? queueObj.expenses : []
   };
   try {
-    localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(normalized));
+    localStorage.setItem(scopedKey(SYNC_QUEUE_KEY), JSON.stringify(normalized));
   } catch (e) {}
 }
 
 function loadSyncOutbox() {
   try {
-    const raw = localStorage.getItem(SYNC_OUTBOX_KEY);
+    const raw = localStorage.getItem(scopedKey(SYNC_OUTBOX_KEY));
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
@@ -3007,19 +3238,23 @@ function saveSyncOutbox(outboxList) {
     const pending = outboxList.filter(item => item && item.sync_status === 'pending');
     const synced = outboxList.filter(item => item && item.sync_status === 'synced').slice(-150);
     const trimmed = [...synced, ...pending];
-    localStorage.setItem(SYNC_OUTBOX_KEY, JSON.stringify(trimmed));
+    localStorage.setItem(scopedKey(SYNC_OUTBOX_KEY), JSON.stringify(trimmed));
   } catch (e) {}
 }
 
 function enqueueCloudSyncRecord(recordType, recordData) {
   try {
     if (!recordData) return;
+    const activeStallId = getActiveStallId();
+    const activeShopName = (shopConfig && shopConfig.shopName) ? shopConfig.shopName : 'Student Burger';
     const syncId = String(
       recordData.sync_id ||
-      `${recordType}_${recordData.id || recordData.timestamp || Date.now()}`
+      `${recordType}_${activeStallId || 'GUEST'}_${recordData.id || recordData.timestamp || Date.now()}`
     );
     recordData.sync_id = syncId;
     recordData.sync_status = 'pending';
+    if (!recordData.stall_id && activeStallId) recordData.stall_id = activeStallId;
+    if (!recordData.shop_name) recordData.shop_name = activeShopName;
 
     const queue = loadSyncQueue();
     if (recordType === 'order') {
@@ -3039,6 +3274,8 @@ function enqueueCloudSyncRecord(recordType, recordData) {
     const existingIdx = outbox.findIndex(item => item && item.sync_id === syncId);
     const entry = {
       sync_id: syncId,
+      stall_id: recordData.stall_id || activeStallId,
+      shop_name: recordData.shop_name || activeShopName,
       record_type: recordType,
       sync_status: 'pending',
       created_at: new Date().toISOString(),
@@ -3056,34 +3293,49 @@ function enqueueCloudSyncRecord(recordType, recordData) {
 }
 
 function collectPendingSyncBatch() {
+  const activeStallId = getActiveStallId();
+  const activeShopName = (shopConfig && shopConfig.shopName) ? shopConfig.shopName : 'Student Burger';
+  const belongsToActiveStall = (item) => {
+    if (!item) return false;
+    if (!activeStallId) return false;
+    if (item.stall_id && String(item.stall_id).trim().toUpperCase() !== activeStallId) return false;
+    return true;
+  };
+
   const queue = loadSyncQueue();
   const pendingOrdersMap = new Map();
   const pendingExpensesMap = new Map();
 
   queue.orders.forEach((ord, idx) => {
-    if (!ord) return;
-    const sid = String(ord.sync_id || `ord_${ord.timestamp || Date.now()}_${ord.token || idx}`);
+    if (!belongsToActiveStall(ord)) return;
+    const sid = String(ord.sync_id || `ord_${activeStallId}_${ord.timestamp || Date.now()}_${ord.token || idx}`);
     ord.sync_id = sid;
+    ord.stall_id = activeStallId;
+    ord.shop_name = ord.shop_name || activeShopName;
     pendingOrdersMap.set(sid, ord);
   });
 
   queue.expenses.forEach((exp, idx) => {
-    if (!exp) return;
-    const sid = String(exp.sync_id || `exp_${exp.id || Date.now()}_${idx}`);
+    if (!belongsToActiveStall(exp)) return;
+    const sid = String(exp.sync_id || `exp_${activeStallId}_${exp.id || Date.now()}_${idx}`);
     exp.sync_id = sid;
+    exp.stall_id = activeStallId;
+    exp.shop_name = exp.shop_name || activeShopName;
     pendingExpensesMap.set(sid, exp);
   });
 
   if (Array.isArray(state.ordersToday)) {
     state.ordersToday.forEach((ord, idx) => {
-      if (!ord) return;
+      if (!belongsToActiveStall(ord)) return;
       if (!ord.sync_id) {
-        ord.sync_id = `ord_${ord.timestamp || Date.now()}_${ord.token || idx}`;
+        ord.sync_id = `ord_${activeStallId}_${ord.timestamp || Date.now()}_${ord.token || idx}`;
       }
       if (!ord.sync_status) {
         ord.sync_status = 'pending';
       }
       if (ord.sync_status === 'pending' && !pendingOrdersMap.has(ord.sync_id)) {
+        ord.stall_id = activeStallId;
+        ord.shop_name = ord.shop_name || activeShopName;
         pendingOrdersMap.set(ord.sync_id, ord);
       }
     });
@@ -3091,14 +3343,16 @@ function collectPendingSyncBatch() {
 
   if (Array.isArray(state.expenses)) {
     state.expenses.forEach((exp, idx) => {
-      if (!exp) return;
+      if (!belongsToActiveStall(exp)) return;
       if (!exp.sync_id) {
-        exp.sync_id = `exp_${exp.id || Date.now()}_${idx}`;
+        exp.sync_id = `exp_${activeStallId}_${exp.id || Date.now()}_${idx}`;
       }
       if (!exp.sync_status) {
         exp.sync_status = 'pending';
       }
       if (exp.sync_status === 'pending' && !pendingExpensesMap.has(exp.sync_id)) {
+        exp.stall_id = activeStallId;
+        exp.shop_name = exp.shop_name || activeShopName;
         pendingExpensesMap.set(exp.sync_id, exp);
       }
     });
@@ -3213,24 +3467,29 @@ function sendAppPresence(isOn = true, useBeacon = false) {
         }
         if (!data.found) return;
 
-        // Live remote control sync from Admin Portal (Lock / +30d / Shop Name / PINs)
-        let configChanged = false;
-        if (data.shopName && data.shopName !== shopConfig.shopName) {
-          shopConfig.shopName = data.shopName;
-          configChanged = true;
-        }
-        if (data.ownerPhone !== undefined && data.ownerPhone !== null && data.ownerPhone !== shopConfig.phone) {
-          shopConfig.phone = data.ownerPhone;
-          configChanged = true;
-        }
-        if (configChanged) {
-          saveShopConfigToStorage(true);
-        }
-        if (data.ownerPin && String(data.ownerPin).trim() !== getOwnerPin()) {
-          setOwnerPin(String(data.ownerPin).trim());
+        // Live remote control sync from Admin Portal (only overwrite local if no offline local edit is pending)
+        const hasPendingLocalConfig = Boolean(localStorage.getItem(scopedKey(CONFIG_DIRTY_KEY, stallId)));
+        if (hasPendingLocalConfig) {
+          backupMenuAndConfigToCloud();
+        } else {
+          let configChanged = false;
+          if (data.shopName && data.shopName !== shopConfig.shopName) {
+            shopConfig.shopName = data.shopName;
+            configChanged = true;
+          }
+          if (data.ownerPhone !== undefined && data.ownerPhone !== null && data.ownerPhone !== shopConfig.phone) {
+            shopConfig.phone = data.ownerPhone;
+            configChanged = true;
+          }
+          if (configChanged) {
+            saveShopConfigToStorage(true);
+          }
+          if (data.ownerPin && String(data.ownerPin).trim() !== getOwnerPin()) {
+            setOwnerPin(String(data.ownerPin).trim());
+          }
         }
         if (data.cashierPin) {
-          localStorage.setItem('bitedash_cashier_pin', String(data.cashierPin).trim());
+          localStorage.setItem(scopedKey('bitedash_cashier_pin', stallId), String(data.cashierPin).trim());
         }
 
         if (typeof data.licenseExpiryDate === 'number' || data.licenseStatus) {
@@ -3360,6 +3619,10 @@ function scheduleDebouncedCloudSync(delayMs = 2000) {
 
 // Window online/offline & instant visibility presence triggers
 window.addEventListener('online', () => {
+  const activeId = getActiveStallId();
+  if (activeId && localStorage.getItem(scopedKey(CONFIG_DIRTY_KEY, activeId))) {
+    backupMenuAndConfigToCloud();
+  }
   sendAppPresence(true, false);
   syncAndVerifyServerTrial();
   syncToCloud();
@@ -3371,13 +3634,23 @@ window.addEventListener('offline', () => {
 
 window.addEventListener('focus', () => {
   sendAppPresence(true, false);
+  if (printerModal && printerModal.classList.contains('open')) {
+    syncPrinterStatusFromBridge();
+  }
 });
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     sendAppPresence(false, true);
   } else if (document.visibilityState === 'visible') {
+    const activeId = getActiveStallId();
+    if (activeId && localStorage.getItem(scopedKey(CONFIG_DIRTY_KEY, activeId))) {
+      backupMenuAndConfigToCloud();
+    }
     sendAppPresence(true, false);
+    if (printerModal && printerModal.classList.contains('open')) {
+      syncPrinterStatusFromBridge();
+    }
   }
 });
 
@@ -3562,7 +3835,13 @@ document.getElementById('saveShopConfigBtn').addEventListener('click', () => {
   setOwnerPin(pinVal);
   saveShopConfigToStorage();
   scheduleDebouncedCloudSync(500);
-  showToast('Shop settings & Owner PIN saved!', 'success');
+  const isOnlineNow = (typeof navigator === 'undefined') || navigator.onLine;
+  showToast(
+    isOnlineNow
+      ? '✅ Shop settings & Owner PIN saved!'
+      : '✅ Saved locally! Internet ON hotay hi cloud mein sync ho jayega.',
+    'success'
+  );
 });
 
 document.getElementById('saveMenuItemBtn').addEventListener('click', () => {
@@ -3716,6 +3995,10 @@ if (licenseSwitchShopBtn) {
   licenseSwitchShopBtn.addEventListener('click', () => {
     sendAppPresence(false, true);
     localStorage.removeItem(SESSION_STORAGE_KEY);
+    resetInMemoryPosState();
+    if (typeof renderMenu === 'function') renderMenu();
+    if (typeof applyShopBrandingToDOM === 'function') applyShopBrandingToDOM();
+    if (typeof updateUI === 'function') updateUI();
     const loginOverlay = document.getElementById('loginGatewayOverlay');
     if (loginOverlay) {
       loginOverlay.classList.remove('hidden');
@@ -3767,10 +4050,14 @@ document.getElementById('saveExpenseBtn').addEventListener('click', () => {
 
   if (!Array.isArray(state.expenses)) state.expenses = [];
   const nowId = Date.now();
+  const activeStallId = getActiveStallId();
+  const activeShopName = (shopConfig && shopConfig.shopName) ? shopConfig.shopName : 'Student Burger';
   const newExpense = {
     id: nowId,
-    sync_id: `exp_${nowId}`,
+    sync_id: `exp_${activeStallId || 'GUEST'}_${nowId}`,
     sync_status: 'pending',
+    stall_id: activeStallId,
+    shop_name: activeShopName,
     title,
     amount,
     time: formatTimeShortEn(new Date(nowId))
@@ -3814,6 +4101,17 @@ printButton.addEventListener('click', printKitchenKOT);
 document.getElementById('reprintLastBtn').addEventListener('click', reprintLastReceipt);
 printerStatus.addEventListener('click', handlePrinterStatusBarTap);
 connectPrinterModalBtn.addEventListener('click', handleConnectPrinterModalClick);
+const openBtSettingsBtn = document.getElementById('openBtSettingsBtn');
+if (openBtSettingsBtn) {
+  openBtSettingsBtn.addEventListener('click', async () => {
+    const opened = await triggerOpenBluetoothSettings();
+    if (!opened) {
+      showToast('Phone Settings > Bluetooth khol kar apna printer pair karein.', 'info');
+    } else {
+      showToast('📶 Bluetooth ON & Printer Pair karke wapas app par aayein.', 'info');
+    }
+  });
+}
 document.getElementById('closePrinterModalBtn').addEventListener('click', closePrinterModal);
 printerModal.addEventListener('click', (e) => {
   if (e.target === printerModal) closePrinterModal();
@@ -4151,8 +4449,10 @@ function renderOrderHistoryList(searchFilter = '') {
   });
 
   if (filtered.length === 0) {
-    historyOrdersList.innerHTML = `<div style="text-align:center;padding:36px 12px;color:#71717A;font-style:italic;font-size:13px;">
-      ${orders.length === 0 ? 'آج کا کوئی آرڈر ریکارڈ نہیں ہوا (No orders today yet)' : 'کوئی آرڈر نہیں ملا (No matching orders found)'}
+    historyOrdersList.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 16px;gap:6px;background:#16161A;border:1px dashed #27272A;border-radius:12px;">
+      <div style="font-size:20px;line-height:1;">🧾</div>
+      <div style="color:#E4E4E7;font-size:13px;font-weight:600;">${orders.length === 0 ? 'No orders today yet' : 'No matching orders found'}</div>
+      <div dir="rtl" style="color:#71717A;font-size:12px;font-family:'Noto Sans Arabic',sans-serif;">${orders.length === 0 ? 'آج کا کوئی آرڈر ریکارڈ نہیں ہوا' : 'کوئی آرڈر نہیں ملا'}</div>
     </div>`;
     return;
   }
@@ -4182,7 +4482,7 @@ function renderOrderHistoryList(searchFilter = '') {
           </div>
           <div>
             ${isVoided 
-              ? '<span class="history-badge voided">⛔ VOIDED</span>'
+              ? '<span class="history-badge voided">🗑️ DELETED</span>'
               : (isOnline ? '<span class="history-badge online">ONLINE</span>' : '<span class="history-badge cash">CASH</span>')
             }
           </div>
@@ -4193,15 +4493,15 @@ function renderOrderHistoryList(searchFilter = '') {
           <span class="history-card-total">${totalDisplay}</span>
           <div class="history-card-actions">
             ${isVoided ? `
-              <button type="button" class="btn-history-reprint" data-action="reprint" data-token="${order.token}" title="Reprint Void Slip">
-                🖨️ Void Slip
+              <button type="button" class="btn-history-reprint" data-action="reprint" data-token="${order.token}" title="Print Deleted Slip">
+                🖨️ Slip
               </button>
             ` : `
               <button type="button" class="btn-history-reprint" data-action="reprint" data-token="${order.token}" title="Print Duplicate Copy">
                 🖨️ Duplicate
               </button>
-              <button type="button" class="btn-history-void" data-action="void" data-token="${order.token}" title="Void Order (Requires Owner PIN)">
-                ⛔ Void
+              <button type="button" class="btn-history-void" data-action="void" data-token="${order.token}" title="Delete Order (Requires Owner PIN)">
+                🗑️ Delete
               </button>
             `}
           </div>
@@ -4267,14 +4567,14 @@ function promptVoidOrder(token) {
   }
 
   if (order.voided || order.status === 'voided') {
-    showToast(`Token #${String(token).padStart(3, '0')} pehle se VOID ho chuka hai!`, 'default');
+    showToast(`Token #${String(token).padStart(3, '0')} pehle se delete ho chuka hai!`, 'default');
     return;
   }
 
-  // Anti-Theft Security: Cashier CANNOT void an order without Owner PIN
+  // Anti-Theft Security: Require Owner PIN cleanly on top of Order History
   requireOwnerPin(() => {
     executeVoidOrder(token);
-  }, `Enter 4-digit Owner PIN to VOID Token #${String(token).padStart(3, '0')}`);
+  }, `Enter Owner PIN to Delete Token #${String(token).padStart(3, '0')}`);
 }
 
 function executeVoidOrder(token) {
@@ -4285,6 +4585,7 @@ function executeVoidOrder(token) {
   order.status = 'voided';
   order.voidedAt = Date.now();
   order.voidedBy = 'owner';
+  order.sync_status = 'pending';
 
   state.audit = state.audit || {};
   state.audit.voidedOrdersCount = Number(state.audit.voidedOrdersCount || 0) + 1;
@@ -4303,7 +4604,7 @@ function executeVoidOrder(token) {
   scheduleDebouncedCloudSync();
 
   if (typeof playWarningBuzzer === 'function') playWarningBuzzer();
-  showToast(`⛔ Token #${String(order.token).padStart(3, '0')} (Rs. ${order.total}) VOIDED!`, 'warning');
+  showToast(`🗑️ Token #${String(order.token).padStart(3, '0')} (Rs. ${order.total}) deleted!`, 'warning');
 
   renderOrderHistoryList(historySearchInput ? historySearchInput.value : '');
   updateUI();

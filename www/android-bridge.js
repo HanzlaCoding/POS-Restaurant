@@ -464,6 +464,23 @@
     },
 
     /**
+     * Prompt user with native Android dialog to turn ON Bluetooth directly inside the app.
+     */
+    enableBluetooth: async function () {
+      const plugin = getNativePlugin();
+      if (!plugin) {
+        throw new Error('Native Android runtime is not active.');
+      }
+      if (typeof plugin.requestEnableBluetooth === 'function') {
+        return plugin.requestEnableBluetooth();
+      }
+      if (typeof plugin.openBluetoothSettings === 'function') {
+        await plugin.openBluetoothSettings();
+      }
+      return { enabled: false, fallbackOpenedSettings: true };
+    },
+
+    /**
      * Open Android System Bluetooth Settings for initial printer pairing.
      */
     openBluetoothSettings: async function () {

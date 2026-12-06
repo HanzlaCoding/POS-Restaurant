@@ -141,7 +141,7 @@ body, header, main, div, section, table, tr, td, th, button, input, select, pre 
   font-weight: 600 !important;
 }
 
-  </style>
+</style>
 </head>
 
 <body class="bg-[var(--bg-canvas)] text-[var(--text-primary)] min-h-screen antialiased selection:bg-emerald-500 selection:text-black">
@@ -864,6 +864,122 @@ async function fetchLiveFleetData(isManual = false) {
 // ============================================================================
 // 7. RENDER KPI SUMMARY METRICS
 // ============================================================================
+function aggregateTodayByStall(stallsList, logsList) {
+  const activeStallIds = new Set(
+    (stallsList || [])
+      .map(s => String(s && s.stall_id || '').trim().toUpperCase())
+      .filter(Boolean)
+  );
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const todayStartMs = todayStart.getTime();
+  const todayEndMs = todayStartMs + 86400000;
+
+  const buckets = {};
+  (logsList || []).forEach(log => {
+    if (!log) return;
+    const sid = String(log.stall_id || '').trim().toUpperCase();
+    if (!sid || !activeStallIds.has(sid)) return;
+
+    const createdMs = log.created_at ? new Date(log.created_at).getTime() : NaN;
+    if (!Number.isFinite(createdMs) || createdMs < todayStartMs || createdMs >= todayEndMs) {
+      return;
+    }
+
+    if (!buckets[sid]) {
+      buckets[sid] = {
+        stall_id: sid,
+        ordersMap: new Map(),
+        expensesMap: new Map(),
+        fallbackTotalSales: 0,
+        fallbackCashSales: 0,
+        fallbackOnlineSales: 0,
+        fallbackExpenses: 0,
+        fallbackOrdersCount: 0,
+        logs: []
+      };
+    }
+    const b = buckets[sid];
+    b.logs.push(log);
+
+    const logOrders = Array.isArray(log.orders_json) ? log.orders_json : [];
+    if (logOrders.length > 0) {
+      logOrders.forEach((ord, idx) => {
+        if (!ord || typeof ord !== 'object') return;
+        if (ord.stall_id && String(ord.stall_id).trim().toUpperCase() !== sid) return;
+        const oid = String(ord.sync_id || `ord_${ord.timestamp || createdMs}_${ord.token || idx}`);
+        b.ordersMap.set(oid, ord);
+      });
+    } else if ((Number(log.total_sales) || 0) > 0 || (Number(log.orders_count) || 0) > 0) {
+      b.fallbackTotalSales += Number(log.total_sales || 0);
+      b.fallbackCashSales += Number(log.cash_sales || 0);
+      b.fallbackOnlineSales += Number(log.online_sales || 0);
+      b.fallbackOrdersCount += Number(log.orders_count || 0);
+    }
+
+    const logExpenses = Array.isArray(log.expenses_json) ? log.expenses_json : [];
+    if (logExpenses.length > 0) {
+      logExpenses.forEach((ex, idx) => {
+        if (!ex || typeof ex !== 'object') return;
+        if (ex.stall_id && String(ex.stall_id).trim().toUpperCase() !== sid) return;
+        const eid = String(ex.sync_id || `exp_${ex.id || createdMs}_${idx}_${ex.title || ''}`);
+        b.expensesMap.set(eid, ex);
+      });
+    } else if ((Number(log.total_expenses) || 0) > 0) {
+      b.fallbackExpenses += Number(log.total_expenses || 0);
+    }
+  });
+
+  const result = {};
+  Object.keys(buckets).forEach(sid => {
+    const b = buckets[sid];
+    const ordersList = Array.from(b.ordersMap.values());
+    const expensesList = Array.from(b.expensesMap.values());
+
+    let cashSales = 0;
+    let onlineSales = 0;
+    let ordersCount = 0;
+    let totalSales = 0;
+
+    if (ordersList.length > 0) {
+      ordersList.forEach(ord => {
+        const amt = Number(ord.total || 0);
+        if (ord.paymentMode === 'online') {
+          onlineSales += amt;
+        } else {
+          cashSales += amt;
+        }
+      });
+      totalSales = cashSales + onlineSales;
+      ordersCount = ordersList.length;
+    } else {
+      totalSales = b.fallbackTotalSales;
+      cashSales = b.fallbackCashSales;
+      onlineSales = b.fallbackOnlineSales;
+      ordersCount = b.fallbackOrdersCount;
+    }
+
+    const totalExpenses = expensesList.length > 0
+      ? expensesList.reduce((sum, ex) => sum + Number(ex.amount || 0), 0)
+      : b.fallbackExpenses;
+
+    result[sid] = {
+      stall_id: sid,
+      total_sales: totalSales,
+      cash_sales: cashSales,
+      online_sales: onlineSales,
+      total_expenses: totalExpenses,
+      net_cash: Math.max(0, cashSales - totalExpenses),
+      orders_count: ordersCount,
+      orders: ordersList,
+      expenses: expensesList,
+      latest_log: b.logs[0] || null
+    };
+  });
+
+  return result;
+}
+
 function renderGlobalMetrics() {
   const now = Date.now() + serverTimeOffsetMs;
   let onlineCount = 0;
@@ -884,27 +1000,20 @@ function renderGlobalMetrics() {
   if (onlineEl) onlineEl.textContent = onlineCount;
   if (offlineEl) offlineEl.textContent = offlineCount;
 
-  // Aggregate latest sync logs for today's numbers
+  // Aggregate today's unique orders & expenses strictly per existing stall
   let totalGross = 0;
   let totalCash = 0;
   let totalOnline = 0;
   let totalExpenses = 0;
   let totalOrders = 0;
 
-  // Group latest log by stall
-  const stallLatestLog = {};
-  syncLogsData.forEach(log => {
-    if (!stallLatestLog[log.stall_id]) {
-      stallLatestLog[log.stall_id] = log;
-    }
-  });
-
-  Object.values(stallLatestLog).forEach(log => {
-    totalGross += Number(log.total_sales || 0);
-    totalCash += Number(log.cash_sales || 0);
-    totalOnline += Number(log.online_sales || 0);
-    totalExpenses += Number(log.total_expenses || 0);
-    totalOrders += Number(log.orders_count || 0);
+  const aggregatedByStall = aggregateTodayByStall(stallsData, syncLogsData);
+  Object.values(aggregatedByStall).forEach(agg => {
+    totalGross += Number(agg.total_sales || 0);
+    totalCash += Number(agg.cash_sales || 0);
+    totalOnline += Number(agg.online_sales || 0);
+    totalExpenses += Number(agg.total_expenses || 0);
+    totalOrders += Number(agg.orders_count || 0);
   });
 
   const netCash = Math.max(0, totalCash - totalExpenses);
@@ -984,19 +1093,15 @@ function renderStallsTable() {
     return;
   }
 
-  const logsByStall = {};
-  syncLogsData.forEach(log => {
-    if (!logsByStall[log.stall_id]) {
-      logsByStall[log.stall_id] = log;
-    }
-  });
+  const logsByStall = aggregateTodayByStall(stallsData, syncLogsData);
 
   tbody.innerHTML = filtered.map(stall => {
     const isOnline = isStallAppOn(stall, now);
     const lastSeenStr = isOnline ? (stall.last_seen_at || stall.last_synced_at) : (stall.last_off_at || stall.last_seen_at || stall.last_synced_at);
     const lastSeenMs = lastSeenStr ? new Date(lastSeenStr).getTime() : 0;
     const relativeTime = formatRelativeSeen(lastSeenMs, now);
-    const log = logsByStall[stall.stall_id] || {};
+    const sid = String(stall.stall_id || '').trim().toUpperCase();
+    const log = logsByStall[sid] || {};
 
     const grossSales = Number(log.total_sales || 0);
     const cashSales = Number(log.cash_sales || 0);
@@ -1416,13 +1521,30 @@ async function submitOnboardStall() {
 function viewStallJson(stallId) {
   selectedStallForJson = stallId;
   document.getElementById('jsonModalStallBadge').textContent = stallId;
-  const log = syncLogsData.find(l => l.stall_id === stallId);
+  const aggregated = aggregateTodayByStall(stallsData, syncLogsData);
+  const sid = String(stallId || '').trim().toUpperCase();
+  const agg = aggregated[sid];
+  const latestLog = syncLogsData.find(l => String(l.stall_id || '').trim().toUpperCase() === sid);
   const pre = document.getElementById('jsonModalContent');
   const timeEl = document.getElementById('jsonModalTimestamp');
 
-  if (log) {
-    timeEl.textContent = `Latest Sync: ${new Date(log.created_at).toLocaleString()}`;
-    pre.textContent = JSON.stringify(log, null, 2);
+  if (agg || latestLog) {
+    const ts = latestLog ? new Date(latestLog.created_at).toLocaleString() : 'Today';
+    timeEl.textContent = `Latest Sync: ${ts}`;
+    pre.textContent = JSON.stringify(agg ? {
+      stall_id: agg.stall_id,
+      today_summary: {
+        total_sales: agg.total_sales,
+        cash_sales: agg.cash_sales,
+        online_sales: agg.online_sales,
+        total_expenses: agg.total_expenses,
+        net_cash: agg.net_cash,
+        orders_count: agg.orders_count
+      },
+      today_orders: agg.orders,
+      today_expenses: agg.expenses,
+      latest_sync_log: latestLog
+    } : latestLog, null, 2);
   } else {
     timeEl.textContent = 'No sync logs recorded yet for this stall.';
     pre.textContent = JSON.stringify({
@@ -1584,7 +1706,7 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-  </script>
+</script>
 </body>
 
 </html>

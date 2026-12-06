@@ -2,6 +2,7 @@ package com.artisangrill.pos;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothClass;
 import android.bluetooth.BluetoothDevice;
@@ -17,6 +18,7 @@ import android.provider.Settings;
 import android.util.Base64;
 import android.util.Log;
 
+import androidx.activity.result.ActivityResult;
 import androidx.core.content.ContextCompat;
 
 import com.getcapacitor.JSArray;
@@ -25,6 +27,7 @@ import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
@@ -235,6 +238,55 @@ public class BiteDashPrinterPlugin extends Plugin {
         } else {
             call.reject("Bluetooth permission (BLUETOOTH_CONNECT) was denied.", "PERMISSION_DENIED");
         }
+    }
+
+    @PluginMethod
+    public void requestEnableBluetooth(PluginCall call) {
+        if (!ensurePermissionOrRequest(call, "onEnableBtPermissionResult")) {
+            return;
+        }
+        launchEnableBluetoothPrompt(call);
+    }
+
+    @PermissionCallback
+    private void onEnableBtPermissionResult(PluginCall call) {
+        if (!hasBluetoothConnectPermission()) {
+            call.reject("Bluetooth permission (BLUETOOTH_CONNECT) was denied.", "PERMISSION_DENIED");
+            return;
+        }
+        launchEnableBluetoothPrompt(call);
+    }
+
+    @SuppressLint("MissingPermission")
+    private void launchEnableBluetoothPrompt(PluginCall call) {
+        BluetoothAdapter adapter = getBluetoothAdapter();
+        if (adapter == null) {
+            call.reject("Bluetooth is not supported on this device.", "BT_UNSUPPORTED");
+            return;
+        }
+        if (adapter.isEnabled()) {
+            JSObject res = new JSObject();
+            res.put("enabled", true);
+            call.resolve(res);
+            return;
+        }
+        try {
+            Intent enableBtIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
+            startActivityForResult(call, enableBtIntent, "onEnableBluetoothResult");
+        } catch (Exception e) {
+            call.reject("Could not request Bluetooth enable: " + e.getMessage(), "BT_ENABLE_FAILED");
+        }
+    }
+
+    @ActivityCallback
+    private void onEnableBluetoothResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        BluetoothAdapter adapter = getBluetoothAdapter();
+        boolean isEnabled = adapter != null && adapter.isEnabled();
+        JSObject res = new JSObject();
+        res.put("enabled", isEnabled);
+        res.put("resultOk", result != null && result.getResultCode() == Activity.RESULT_OK);
+        call.resolve(res);
     }
 
     @PluginMethod

@@ -1679,6 +1679,40 @@
     }
 
     /* Secondary Action Buttons (Row 2) */
+    .printer-guide-box {
+      background: #16161A;
+      border: 1px solid #27272A;
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin: 0 0 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .printer-guide-box[data-state="warn"] {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.06);
+    }
+
+    .printer-guide-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #FBBF24;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .printer-guide-steps {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #D4D4D8;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
     #printerModal .modal-btn-row {
       display: flex;
       gap: 10px;
@@ -1819,33 +1853,89 @@
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
       overflow: hidden;
       box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       animation: hisaabModalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .history-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
       border-bottom: 1px solid #27272A;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    #orderHistoryModal .hisaab-modal-header-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    #orderHistoryModal .modal-title {
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    #orderHistoryModal .hisaab-modal-subtitle {
+      font-size: 12px;
+      font-weight: 500;
+      color: #A1A1AA;
+      line-height: 1.35;
+      direction: ltr;
+    }
+
+    #orderHistoryModal .modal-close-btn {
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      border-radius: 9999px;
+      background: #1E1E22;
+      border: 1px solid #27272A;
+      color: #A1A1AA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    #orderHistoryModal .modal-close-btn:hover,
+    #orderHistoryModal .modal-close-btn:active {
+      background: #2A2A30;
+      color: #FFFFFF;
+      border-color: #3F3F46;
     }
 
     .history-summary-bar {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .history-summary-chip {
-      flex: 1;
       background: #18181B;
       border: 1px solid #27272A;
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: 12px;
+      padding: 10px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-width: 0;
     }
 
     .history-summary-chip .chip-label {
@@ -1854,13 +1944,15 @@
       color: #71717A;
       letter-spacing: 0.04em;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .history-summary-chip .chip-val {
-      font-size: 14px;
-      font-weight: 900;
+      font-size: 15px;
+      font-weight: 800;
       color: #F8FAFC;
-      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      margin-top: 3px;
     }
 
     .history-summary-chip.voided .chip-val {
@@ -1869,20 +1961,25 @@
 
     .history-search-input {
       width: 100%;
-      background: #18181B;
+      background: #0D0D10;
       border: 1px solid #27272A;
-      border-radius: 10px;
+      border-radius: 11px;
       color: #F8FAFC;
-      padding: 8px 12px;
+      padding: 10px 12px;
       font-size: 13px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       box-sizing: border-box;
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .history-search-input::placeholder {
+      color: #71717A;
     }
 
     .history-search-input:focus {
       border-color: #F59E0B;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.15);
     }
 
     .history-list {
@@ -1906,13 +2003,14 @@
     }
 
     .history-order-card {
+      flex-shrink: 0;
       background: #18181B;
       border: 1px solid #27272A;
       border-radius: 12px;
-      padding: 12px;
+      padding: 12px 13px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       transition: border-color 0.15s ease;
     }
 
@@ -1925,13 +2023,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .history-card-token {
       font-size: 14px;
-      font-weight: 900;
+      font-weight: 800;
       color: #F59E0B;
-      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
     }
 
     .history-card-time {
@@ -1943,8 +2044,8 @@
     .history-badge {
       font-size: 10px;
       font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
       letter-spacing: 0.03em;
       text-transform: uppercase;
     }
@@ -1962,15 +2063,16 @@
     }
 
     .history-badge.voided {
-      background: rgba(239, 68, 68, 0.2);
-      color: #EF4444;
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.18);
+      color: #F87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
     }
 
     .history-card-items {
-      font-size: 12px;
+      font-size: 12.5px;
       color: #E2E8F0;
-      line-height: 1.4;
+      line-height: 1.45;
+      word-break: break-word;
     }
 
     .history-order-card.voided .history-card-items {
@@ -1982,8 +2084,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
       border-top: 1px solid #27272A;
-      padding-top: 8px;
+      padding-top: 9px;
       margin-top: 2px;
     }
 
@@ -2614,27 +2718,45 @@
       }
     }
 
+    #pinModal.modal-backdrop {
+      z-index: 10500 !important;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
     #pinModal .modal-sheet {
-      background: #0F172A;
+      background: #121214;
       color: #F8FAFC;
+      border: 1px solid #27272A;
       border-top: 2px solid #F59E0B;
-      max-width: 380px;
+      border-radius: 20px;
+      max-width: 360px;
       margin: 0 auto;
     }
 
     #pinModal .modal-header {
-      border-bottom-color: #1E293B;
+      border-bottom-color: #27272A;
     }
 
     #pinModal .modal-title {
       color: #F8FAFC;
       font-size: 15px;
+      font-weight: 800;
     }
 
     #pinModal .modal-close-btn {
-      background: #1E293B;
-      border-color: #334155;
-      color: #E2E8F0;
+      background: #1E1E22;
+      border-color: #27272A;
+      color: #A1A1AA;
+      border-radius: 8px;
+      padding: 0 10px;
+      width: auto;
+      height: 30px;
+      font-size: 12px;
     }
 
     .pin-subtitle {
@@ -4002,15 +4124,15 @@
       <div class="modal-sheet">
         <div class="history-header">
           <div class="hisaab-modal-header-copy">
-            <span class="modal-title" id="historyModalTitle">📜 آرڈر ہسٹری (Order History)</span>
-            <span class="hisaab-modal-subtitle">Today's Orders • Anti-Theft Void &amp; Reprints</span>
+            <span class="modal-title" id="historyModalTitle">📜 Order History <span style="color:#71717A;font-weight:600;">·</span> <span dir="rtl" style="font-family:'Noto Sans Arabic',sans-serif;font-weight:700;color:#F59E0B;">آرڈر ہسٹری</span></span>
+            <span class="hisaab-modal-subtitle">Today's Orders • Reprint or Delete</span>
           </div>
           <button type="button" class="modal-close-btn" id="closeOrderHistoryModalBtn" title="Close" aria-label="Close">✕</button>
         </div>
 
         <div class="history-summary-bar">
           <div class="history-summary-chip">
-            <span class="chip-label">Total Orders</span>
+            <span class="chip-label">Orders</span>
             <span class="chip-val" id="historyTotalOrdersCount">0</span>
           </div>
           <div class="history-summary-chip">
@@ -4018,7 +4140,7 @@
             <span class="chip-val" id="historyTotalSalesAmount">Rs. 0</span>
           </div>
           <div class="history-summary-chip voided">
-            <span class="chip-label">Voided</span>
+            <span class="chip-label">Deleted</span>
             <span class="chip-val" id="historyVoidedCount">0</span>
           </div>
         </div>
@@ -4361,7 +4483,16 @@
           </div>
           <div class="printer-status-copy">
             <span class="status-card-value" id="modalPrinterStateText">🔴 Printer Not Connected</span>
-            <span class="status-card-sub" id="modalPrinterHintText">Turn on printer &amp; tap Connect</span>
+            <span class="status-card-sub" id="modalPrinterHintText">Turn on phone Bluetooth &amp; printer</span>
+          </div>
+        </div>
+
+        <div class="printer-guide-box" id="printerSetupGuide" data-state="info">
+          <div class="printer-guide-title" id="printerGuideTitle">📋 Quick Connect Guide</div>
+          <div class="printer-guide-steps" id="printerGuideSteps">
+            <span>1. Keep phone <strong>Bluetooth ON</strong> &amp; printer powered ON.</span>
+            <span>2. First time? Pair printer once in <strong>Bluetooth Settings</strong>.</span>
+            <span>3. Tap <strong>Connect</strong> below.</span>
           </div>
         </div>
 
@@ -4373,6 +4504,7 @@
 
         <div class="modal-btn-row">
           <button type="button" class="modal-btn" id="testPrintBtn" style="flex:1;" disabled>🖨️ Test Print</button>
+          <button type="button" class="modal-btn" id="openBtSettingsBtn" style="flex:1;">⚙️ BT Settings</button>
           <button type="button" class="modal-btn danger" id="disconnectPrinterBtn" style="display:none;" disabled>Disconnect</button>
         </div>
       </div>
