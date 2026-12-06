@@ -21,6 +21,12 @@ const PUBLIC_STORAGE_URL = 'https://pos-restaurant-dun.vercel.app/ota_releases';
 
 if (!fs.existsSync(outDir)) {
   fs.mkdirSync(outDir, { recursive: true });
+} else {
+  for (const file of fs.readdirSync(outDir)) {
+    if (file.endsWith('.zip') && path.join(outDir, file) !== bundleZip) {
+      try { fs.unlinkSync(path.join(outDir, file)); } catch (e) {}
+    }
+  }
 }
 
 // Files to bundle
