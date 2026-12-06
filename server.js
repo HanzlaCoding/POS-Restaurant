@@ -85,7 +85,7 @@ const StallSchema = new mongoose.Schema({
   last_seen_at: { type: Date, default: null },
   last_off_at: { type: Date, default: null },
   last_synced_at: { type: Date, default: Date.now },
-  app_version: { type: String, default: 'v0.10' },
+  app_version: { type: String, default: 'v0.11' },
   created_at: { type: Date, default: Date.now }
 }, { minimize: false });
 
@@ -462,7 +462,7 @@ app.post('/api/auth/register', async (req, res) => {
       app_status: 'on',
       last_seen_at: now,
       last_synced_at: now,
-      app_version: 'v0.10',
+      app_version: 'v0.11',
       created_at: now
     });
 

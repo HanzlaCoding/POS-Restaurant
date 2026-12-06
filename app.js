@@ -3438,7 +3438,7 @@ function sendAppPresence(isOn = true, useBeacon = false) {
       device_id: localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '',
       is_online: Boolean(isOn),
       app_status: isOn ? 'on' : 'off',
-      app_version: 'v0.10'
+      app_version: 'v0.11'
     };
 
     const url = `${API_BASE_URL}/api/stalls/presence`;
@@ -3987,7 +3987,7 @@ document.getElementById('licenseWhatsAppHelpBtn').addEventListener('click', () =
   const stallId = getOrCreateStallId();
   const shopName = (shopConfig && shopConfig.shopName) ? shopConfig.shopName : 'BiteDash Stall';
   const msg = `Assalam-o-Alaikum Hanzla Bhai! Please send BiteDash POS Activation Key.\n*Shop:* ${shopName}\n*Stall ID:* ${stallId}`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+  window.open(`https://wa.me/923244054532?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
 });
 
 const licenseSwitchShopBtn = document.getElementById('licenseSwitchShopBtn');
