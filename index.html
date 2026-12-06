@@ -3815,6 +3815,39 @@
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
     }
+
+    .login-submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .login-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #0F172A;
+      border: 1px solid #334155;
+    }
+
+    .login-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .login-tab-btn.active {
+      background: #F59E0B;
+      color: #0F172A;
+    }
   </style>
 </head>
 
@@ -3826,7 +3859,7 @@
       <div class="header-left">
         <div style="display:flex;align-items:baseline;gap:6px;">
           <div class="brand-title" id="shopBrandTitle">STUDENT BURGER</div>
-          <span style="font-size:10.5px;color:#64748B;font-weight:600;letter-spacing:0.03em;">v0.8</span>
+          <span style="font-size:10.5px;color:#64748B;font-weight:600;letter-spacing:0.03em;">v0.9</span>
         </div>
         <div class="role-subtitle" id="roleIndicatorBadge" title="Tap to switch mode">Cashier Mode</div>
       </div>
@@ -4346,31 +4379,66 @@
     </div>
 
     <!-- Hidden Offscreen Canvas for 384px 58mm Urdu Thermal Receipt Bitmap Rendering -->
-    <!-- Unified Initial Login Gateway Modal -->
+    <!-- Unified Initial Login & Online Registration Gateway Modal -->
     <div class="login-gateway-overlay hidden" id="loginGatewayOverlay" role="dialog" aria-modal="true"
       aria-labelledby="loginGatewayTitle">
       <div class="login-gateway-card">
-        <div class="login-badge">🍔 BiteDash POS Login</div>
+        <div class="login-badge">🍔 BiteDash Cloud POS</div>
         <div class="login-gateway-title" id="loginGatewayTitle">کاؤنٹر لاگ ان کریں</div>
-        <div class="login-gateway-sub">Enter Shop Code &amp; 4-Digit PIN to start shift</div>
+        <div class="login-gateway-sub" id="loginGatewaySub">Sign in with your Stall ID or start a 7-day trial</div>
 
-        <div class="login-field-wrap">
-          <label for="loginShopCodeInput">Shop Code (Stall ID)</label>
-          <input type="text" id="loginShopCodeInput" class="login-input uppercase" maxlength="12"
-            placeholder="e.g. BD-5694" autocomplete="off" autocapitalize="characters">
+        <div class="login-tabs" role="tablist">
+          <button type="button" class="login-tab-btn active" id="tabSignInBtn" role="tab" aria-selected="true">🔑 Sign In</button>
+          <button type="button" class="login-tab-btn" id="tabRegisterBtn" role="tab" aria-selected="false">✨ Start 7-Day Trial</button>
         </div>
 
-        <div class="login-field-wrap">
-          <label for="loginPinInput">4-Digit PIN (Owner / Cashier)</label>
-          <input type="password" id="loginPinInput" class="login-input pin" maxlength="4" inputmode="numeric"
-            placeholder="••••">
+        <!-- Tab 1: Existing Shop Sign In -->
+        <div id="loginSignInPane" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="login-field-wrap">
+            <label for="loginShopCodeInput">Shop Code (Stall ID)</label>
+            <input type="text" id="loginShopCodeInput" class="login-input uppercase" maxlength="12"
+              placeholder="e.g. BD-5694" autocomplete="off" autocapitalize="characters">
+          </div>
+
+          <div class="login-field-wrap">
+            <label for="loginPinInput">4-Digit PIN (Owner / Cashier)</label>
+            <input type="password" id="loginPinInput" class="login-input pin" maxlength="4" inputmode="numeric"
+              placeholder="••••">
+          </div>
+
+          <div class="login-error-msg" id="loginErrorMsg"></div>
+
+          <button type="button" class="login-submit-btn" id="loginSubmitBtn">
+            🚀 Start POS Counter / لاگ ان
+          </button>
         </div>
 
-        <div class="login-error-msg" id="loginErrorMsg"></div>
+        <!-- Tab 2: New Shop Self-Registration -->
+        <div id="loginRegisterPane" style="display:none;flex-direction:column;gap:10px;">
+          <div class="login-field-wrap">
+            <label for="regShopNameInput">Shop / Stall Name</label>
+            <input type="text" id="regShopNameInput" class="login-input" maxlength="32"
+              placeholder="e.g. Karachi Burger Point" autocomplete="off">
+          </div>
 
-        <button type="button" class="login-submit-btn" id="loginSubmitBtn">
-          🚀 Start POS Counter / لاگ ان
-        </button>
+          <div class="login-field-wrap">
+            <label for="regPhoneInput">Owner WhatsApp / Phone</label>
+            <input type="tel" id="regPhoneInput" class="login-input" maxlength="15" inputmode="tel"
+              placeholder="03001234567" autocomplete="off">
+          </div>
+
+          <div class="login-field-wrap">
+            <label for="regPinInput">Create 4-Digit Owner PIN</label>
+            <input type="password" id="regPinInput" class="login-input pin" maxlength="4" inputmode="numeric"
+              value="1234" placeholder="1234">
+          </div>
+
+          <div class="login-error-msg" id="regErrorMsg"></div>
+
+          <button type="button" class="login-submit-btn" id="regSubmitBtn">
+            ✨ Create Shop &amp; Start 7-Day Trial
+          </button>
+        </div>
       </div>
     </div>
 

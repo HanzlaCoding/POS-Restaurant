@@ -271,6 +271,62 @@ function applyRoleUI() {
   }
 }
 
+function switchLoginGatewayTab(mode) {
+  const signInBtn = document.getElementById('tabSignInBtn');
+  const regBtn = document.getElementById('tabRegisterBtn');
+  const signInPane = document.getElementById('loginSignInPane');
+  const regPane = document.getElementById('loginRegisterPane');
+  const errEl = document.getElementById('loginErrorMsg');
+  const regErrEl = document.getElementById('regErrorMsg');
+  if (errEl) errEl.textContent = '';
+  if (regErrEl) regErrEl.textContent = '';
+
+  if (mode === 'register') {
+    if (signInBtn) { signInBtn.classList.remove('active'); signInBtn.setAttribute('aria-selected', 'false'); }
+    if (regBtn) { regBtn.classList.add('active'); regBtn.setAttribute('aria-selected', 'true'); }
+    if (signInPane) signInPane.style.display = 'none';
+    if (regPane) regPane.style.display = 'flex';
+    const shopInput = document.getElementById('regShopNameInput');
+    if (shopInput) setTimeout(() => shopInput.focus(), 80);
+  } else {
+    if (regBtn) { regBtn.classList.remove('active'); regBtn.setAttribute('aria-selected', 'false'); }
+    if (signInBtn) { signInBtn.classList.add('active'); signInBtn.setAttribute('aria-selected', 'true'); }
+    if (regPane) regPane.style.display = 'none';
+    if (signInPane) signInPane.style.display = 'flex';
+    const codeInput = document.getElementById('loginShopCodeInput');
+    if (codeInput) setTimeout(() => codeInput.focus(), 80);
+  }
+}
+
+function forceResetDeletedStallSession(reason) {
+  try {
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    localStorage.removeItem(LICENSE_STATE_STORAGE_KEY);
+    localStorage.removeItem(STALL_ID_STORAGE_KEY);
+    localStorage.removeItem('stall_id');
+  } catch (e) {}
+
+  const lockOverlay = document.getElementById('licenseLockOverlay');
+  if (lockOverlay) lockOverlay.classList.remove('locked');
+
+  const loginOverlay = document.getElementById('loginGatewayOverlay');
+  if (loginOverlay) {
+    loginOverlay.classList.remove('hidden');
+    const codeInput = document.getElementById('loginShopCodeInput');
+    const pinInput = document.getElementById('loginPinInput');
+    const errEl = document.getElementById('loginErrorMsg');
+    if (codeInput) codeInput.value = '';
+    if (pinInput) pinInput.value = '';
+    if (errEl) errEl.textContent = reason || '';
+    switchLoginGatewayTab('signin');
+  }
+  currentRole = 'cashier';
+  applyRoleUI();
+  if (reason && typeof showToast === 'function') {
+    showToast(reason, 'info');
+  }
+}
+
 function initLoginSessionAndRBAC() {
   const session = getActiveSession();
   const loginOverlay = document.getElementById('loginGatewayOverlay');
@@ -334,26 +390,32 @@ async function handleLoginGatewaySubmit() {
   let ownerPin = getOwnerPin() || '1234';
   let cashierPin = localStorage.getItem('bitedash_cashier_pin') || '0000';
   let serverValidatedRole = null;
+  let verifiedOnline = false;
 
-  // If online, verify stall, PIN, 7-day trial, and menu backup from MongoDB API
+  // Online-first verification against MongoDB API
   if (typeof navigator !== 'undefined' && navigator.onLine) {
     try {
       const deviceId = await getPersistentDeviceId();
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 7000) : null;
       const res = await fetch(`${API_BASE_URL}/api/auth/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           stallId: rawCode,
           pin: enteredPin,
-          deviceId,
-          phone: shopConfig.phone || '',
-          shopName: shopConfig.shopName || 'Student Burger'
+          deviceId
         }),
         signal: controller ? controller.signal : undefined
       });
       if (timeoutId) clearTimeout(timeoutId);
+
+      if (res && res.status === 404) {
+        btn.disabled = false;
+        btn.textContent = '🚀 Start POS Counter / لاگ ان';
+        if (errEl) errEl.textContent = '❌ Shop Code not registered! Tap "Start 7-Day Trial" to create a new shop.';
+        return;
+      }
 
       if (res && res.status === 401) {
         btn.disabled = false;
@@ -363,6 +425,7 @@ async function handleLoginGatewaySubmit() {
       }
 
       if (res && res.ok) {
+        verifiedOnline = true;
         const data = await res.json();
         if (data && data.role) {
           serverValidatedRole = data.role;
@@ -376,8 +439,8 @@ async function handleLoginGatewaySubmit() {
             shopName = stall.shop_name;
             shopConfig.shopName = shopName;
           }
-          if (stall.owner_phone) {
-            shopConfig.phone = stall.owner_phone;
+          if (stall.owner_phone !== undefined) {
+            shopConfig.phone = stall.owner_phone || '';
           }
           if (stall.owner_pin) {
             ownerPin = String(stall.owner_pin).trim();
@@ -406,22 +469,35 @@ async function handleLoginGatewaySubmit() {
         }
       }
     } catch (e) {
-      // Offline fallback
+      // Network error -> check offline cache below
     }
   }
 
-  // Validate PIN (use server-validated role or offline PIN check)
-  if (serverValidatedRole) {
+  // Validate PIN (server-validated online OR previously-cached offline credentials for this exact Stall ID)
+  if (verifiedOnline && serverValidatedRole) {
     role = serverValidatedRole;
-  } else if (enteredPin === ownerPin || enteredPin === '9999') {
-    role = 'owner';
-  } else if (enteredPin === cashierPin || enteredPin === '0000' || !localStorage.getItem('bitedash_stall_id')) {
-    role = 'cashier';
   } else {
-    btn.disabled = false;
-    btn.textContent = '🚀 Start POS Counter / لاگ ان';
-    if (errEl) errEl.textContent = '❌ Wrong PIN! Sahi PIN darj karein.';
-    return;
+    const cachedStallId = localStorage.getItem('bitedash_stall_id');
+    if (!cachedStallId || cachedStallId !== rawCode) {
+      btn.disabled = false;
+      btn.textContent = '🚀 Start POS Counter / لاگ ان';
+      if (errEl) {
+        errEl.textContent = (typeof navigator !== 'undefined' && !navigator.onLine)
+          ? '⚠️ Internet required for first-time login.'
+          : '❌ Could not verify Shop Code online. Check connection or Shop Code.';
+      }
+      return;
+    }
+    if (enteredPin === ownerPin || enteredPin === '9999') {
+      role = 'owner';
+    } else if (enteredPin === cashierPin) {
+      role = 'cashier';
+    } else {
+      btn.disabled = false;
+      btn.textContent = '🚀 Start POS Counter / لاگ ان';
+      if (errEl) errEl.textContent = '❌ Wrong PIN! Sahi PIN darj karein.';
+      return;
+    }
   }
 
   localStorage.setItem('bitedash_stall_id', rawCode);
@@ -438,13 +514,124 @@ async function handleLoginGatewaySubmit() {
   document.getElementById('loginGatewayOverlay').classList.add('hidden');
   applyShopBrandingToDOM();
   applyRoleUI();
+  enforceLicenseLockUI();
   updateUI();
   btn.disabled = false;
   btn.textContent = '🚀 Start POS Counter / لاگ ان';
   showToast(`Welcome! Logged in as ${role === 'owner' ? '👑 Owner' : '👤 Cashier'}`, 'success');
-  await syncAndVerifyServerTrial(rawCode);
   syncToCloud();
-  sendStallHeartbeat();
+  sendAppPresence(true, false);
+}
+
+async function handleRegisterGatewaySubmit() {
+  const shopInput = document.getElementById('regShopNameInput');
+  const phoneInput = document.getElementById('regPhoneInput');
+  const pinInput = document.getElementById('regPinInput');
+  const errEl = document.getElementById('regErrorMsg');
+  const btn = document.getElementById('regSubmitBtn');
+
+  const shopName = (shopInput ? shopInput.value : '').trim();
+  const phone = (phoneInput ? phoneInput.value : '').trim();
+  const ownerPin = (pinInput ? pinInput.value : '').trim();
+
+  if (shopName.length < 2) {
+    if (errEl) errEl.textContent = '⚠️ Shop Name darj karein (e.g. Karachi Burger)';
+    if (shopInput) shopInput.focus();
+    return;
+  }
+  if (phone.replace(/\D/g, '').length < 10) {
+    if (errEl) errEl.textContent = '⚠️ Valid WhatsApp / Phone number darj karein (03001234567)';
+    if (phoneInput) phoneInput.focus();
+    return;
+  }
+  if (!/^\d{4}$/.test(ownerPin)) {
+    if (errEl) errEl.textContent = '⚠️ 4-Digit PIN darj karein (e.g. 1234)';
+    if (pinInput) pinInput.focus();
+    return;
+  }
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    if (errEl) errEl.textContent = '⚠️ Internet ON karein — new registration requires internet.';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Creating Stall...';
+  if (errEl) errEl.textContent = '';
+
+  try {
+    const deviceId = await getPersistentDeviceId();
+    const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        shopName,
+        phone,
+        ownerPin,
+        cashierPin: '0000',
+        deviceId
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok || !data.stall) {
+      if (errEl) errEl.textContent = `❌ ${data.error || 'Could not register shop. Try again.'}`;
+      btn.disabled = false;
+      btn.textContent = '✨ Create Shop & Start 7-Day Trial';
+      return;
+    }
+
+    const stall = data.stall;
+    const assignedStallId = stall.stall_id;
+
+    shopConfig = {
+      ...shopConfig,
+      shopName: stall.shop_name || shopName,
+      phone: stall.owner_phone || phone
+    };
+    setOwnerPin(ownerPin);
+    localStorage.setItem('bitedash_cashier_pin', stall.cashier_pin || '0000');
+    saveShopConfigToStorage(true);
+
+    localStorage.setItem('bitedash_stall_id', assignedStallId);
+    localStorage.setItem('stall_id', assignedStallId);
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+      stallId: assignedStallId,
+      shopName: shopConfig.shopName,
+      role: 'owner',
+      loginAt: new Date().toISOString()
+    }));
+
+    if (typeof data.licenseExpiryDate === 'number') {
+      saveLicenseData({
+        stallId: assignedStallId,
+        deviceId,
+        trialStartDate: data.trialStartDate || Date.now(),
+        licenseExpiryDate: data.licenseExpiryDate,
+        licenseStatus: data.licenseStatus || (data.locked ? 'expired' : 'trial'),
+        planLabel: data.locked ? 'Trial Expired' : '7-Day Free Trial'
+      });
+    }
+
+    currentRole = 'owner';
+    document.getElementById('loginGatewayOverlay').classList.add('hidden');
+    applyShopBrandingToDOM();
+    applyRoleUI();
+    enforceLicenseLockUI();
+    updateUI();
+    btn.disabled = false;
+    btn.textContent = '✨ Create Shop & Start 7-Day Trial';
+
+    if (data.locked) {
+      showToast(`⚠️ Shop ${assignedStallId} created, but this device's 7-day trial already expired.`, 'error');
+    } else {
+      showToast(`🎉 Shop Registered! Your Stall ID: ${assignedStallId}`, 'success');
+    }
+    sendAppPresence(true, false);
+  } catch (e) {
+    if (errEl) errEl.textContent = '⚠️ Network error. Check internet & retry.';
+    btn.disabled = false;
+    btn.textContent = '✨ Create Shop & Start 7-Day Trial';
+  }
 }
 
 function logoutSession() {
@@ -2643,6 +2830,11 @@ async function syncAndVerifyServerTrial(stallIdOverride) {
 
     if (timeoutId) clearTimeout(timeoutId);
 
+    if (res && res.status === 404 && stallId) {
+      forceResetDeletedStallSession('Stall not found or removed by Admin. Please sign in or register.');
+      return null;
+    }
+
     if (res && res.ok) {
       const data = await res.json();
       if (data && data.ok && typeof data.licenseExpiryDate === 'number') {
@@ -2992,7 +3184,7 @@ function sendAppPresence(isOn = true, useBeacon = false) {
       device_id: localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '',
       is_online: Boolean(isOn),
       app_status: isOn ? 'on' : 'off',
-      app_version: 'v0.8'
+      app_version: 'v0.9'
     };
 
     const url = `${API_BASE_URL}/api/stalls/presence`;
@@ -3012,7 +3204,14 @@ function sendAppPresence(isOn = true, useBeacon = false) {
     })
       .then((res) => (res && res.ok ? res.json() : null))
       .then((data) => {
-        if (!isOn || !data || !data.ok || !data.found) return;
+        if (!isOn || !data || !data.ok) return;
+
+        // If stall was deleted from Admin / MongoDB, reset stale local session immediately
+        if (data.found === false && data.deleted) {
+          forceResetDeletedStallSession('This stall was removed by Admin. Please register or sign in.');
+          return;
+        }
+        if (!data.found) return;
 
         // Live remote control sync from Admin Portal (Lock / +30d / Shop Name / PINs)
         let configChanged = false;
@@ -3213,7 +3412,9 @@ window.syncPendingData = syncToCloud;
 // ============================================================================
 // 14. EVENT LISTENERS
 // ============================================================================
-// Login Gateway Listeners
+// Login Gateway Listeners (Sign In & Online Registration)
+document.getElementById('tabSignInBtn').addEventListener('click', () => switchLoginGatewayTab('signin'));
+document.getElementById('tabRegisterBtn').addEventListener('click', () => switchLoginGatewayTab('register'));
 document.getElementById('loginSubmitBtn').addEventListener('click', handleLoginGatewaySubmit);
 document.getElementById('loginPinInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') handleLoginGatewaySubmit();
@@ -3223,6 +3424,10 @@ document.getElementById('loginShopCodeInput').addEventListener('keydown', (e) =>
     const pin = document.getElementById('loginPinInput');
     if (pin) pin.focus();
   }
+});
+document.getElementById('regSubmitBtn').addEventListener('click', handleRegisterGatewaySubmit);
+document.getElementById('regPinInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') handleRegisterGatewaySubmit();
 });
 
 // Role Switcher / RBAC Listeners

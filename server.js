@@ -85,7 +85,7 @@ const StallSchema = new mongoose.Schema({
   last_seen_at: { type: Date, default: null },
   last_off_at: { type: Date, default: null },
   last_synced_at: { type: Date, default: Date.now },
-  app_version: { type: String, default: 'v0.8' },
+  app_version: { type: String, default: 'v0.9' },
   created_at: { type: Date, default: Date.now }
 }, { minimize: false });
 
@@ -316,12 +316,38 @@ app.post('/api/auth/verify', async (req, res) => {
     }
 
     const isExplicitLogin = typeof pin === 'string' && pin.trim().length > 0;
+
+    // Strict online lookup: if stallId is supplied, it must already exist in MongoDB
+    if (resolvedStallId) {
+      const existingStall = await Stall.findOne({ stall_id: resolvedStallId });
+      if (!existingStall) {
+        return res.status(404).json({
+          ok: false,
+          notFound: true,
+          error: 'Shop Code not registered. Please start a trial or add this stall in Admin.'
+        });
+      }
+
+      if (isExplicitLogin) {
+        const ownerPin = existingStall.owner_pin ? String(existingStall.owner_pin).trim() : '1234';
+        const cashierPin = existingStall.cashier_pin ? String(existingStall.cashier_pin).trim() : '0000';
+        const enteredPin = pin.trim();
+        if (enteredPin !== ownerPin && enteredPin !== '9999' && enteredPin !== cashierPin) {
+          return res.status(401).json({
+            ok: false,
+            invalidPin: true,
+            error: 'Invalid PIN'
+          });
+        }
+      }
+    }
+
     const result = await resolveStallAndTrial({
       stallId: resolvedStallId,
       deviceId: resolvedDeviceId,
       phone: resolvedPhone,
       shopName: resolvedShopName,
-      createIfMissing: isExplicitLogin
+      createIfMissing: false
     });
 
     const stall = result.stall;
@@ -329,11 +355,11 @@ app.post('/api/auth/verify', async (req, res) => {
     const cashierPin = (stall && stall.cashier_pin) ? String(stall.cashier_pin).trim() : '0000';
 
     let role = null;
-    if (typeof pin === 'string' && pin.trim().length > 0) {
+    if (isExplicitLogin) {
       const enteredPin = pin.trim();
       if (enteredPin === ownerPin || enteredPin === '9999') {
         role = 'owner';
-      } else if (enteredPin === cashierPin || enteredPin === '0000') {
+      } else if (enteredPin === cashierPin) {
         role = 'cashier';
       } else {
         return res.status(401).json({
@@ -368,6 +394,111 @@ app.post('/api/auth/verify', async (req, res) => {
     });
   } catch (err) {
     console.error('[POST /api/auth/verify] Error:', err.message);
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// Self-Service New Shop Registration (Starts 7-Day Trial bound to deviceId + phone)
+async function generateUniqueStallId() {
+  for (let i = 0; i < 12; i++) {
+    const num = Math.floor(1000 + Math.random() * 9000);
+    const candidate = `BD-${num}`;
+    const exists = await Stall.exists({ stall_id: candidate });
+    if (!exists) return candidate;
+  }
+  return `BD-${String(Date.now()).slice(-4)}`;
+}
+
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    await connectDB();
+    const {
+      shopName,
+      shop_name,
+      phone,
+      owner_phone,
+      ownerPin,
+      owner_pin,
+      cashierPin,
+      cashier_pin,
+      deviceId,
+      device_id
+    } = req.body || {};
+
+    const cleanShopName = String(shopName || shop_name || '').trim();
+    const cleanPhoneRaw = String(phone || owner_phone || '').trim();
+    const cleanPhoneDigits = cleanPhoneRaw.replace(/\D/g, '');
+    const cleanOwnerPin = String(ownerPin || owner_pin || '1234').trim();
+    const cleanCashierPin = String(cashierPin || cashier_pin || '0000').trim();
+    const cleanDeviceId = String(deviceId || device_id || '').trim();
+
+    if (cleanShopName.length < 2) {
+      return res.status(400).json({ ok: false, error: 'Shop Name is required (min 2 characters).' });
+    }
+    if (cleanPhoneDigits.length < 10) {
+      return res.status(400).json({ ok: false, error: 'Valid phone number is required (min 10 digits).' });
+    }
+    if (!/^\d{4}$/.test(cleanOwnerPin)) {
+      return res.status(400).json({ ok: false, error: 'Owner PIN must be 4 digits.' });
+    }
+
+    const newStallId = await generateUniqueStallId();
+    const now = new Date();
+
+    await Stall.create({
+      stall_id: newStallId,
+      shop_name: cleanShopName,
+      owner_phone: cleanPhoneRaw,
+      owner_pin: cleanOwnerPin,
+      cashier_pin: /^\d{4}$/.test(cleanCashierPin) ? cleanCashierPin : '0000',
+      device_id: cleanDeviceId,
+      shop_config: {
+        shopName: cleanShopName,
+        phone: cleanPhoneRaw,
+        address: 'Main Market',
+        footerNote: 'Thank You For Coming'
+      },
+      is_online: true,
+      app_status: 'on',
+      last_seen_at: now,
+      last_synced_at: now,
+      app_version: 'v0.9',
+      created_at: now
+    });
+
+    const result = await resolveStallAndTrial({
+      stallId: newStallId,
+      deviceId: cleanDeviceId,
+      phone: cleanPhoneRaw,
+      shopName: cleanShopName,
+      createIfMissing: true
+    });
+
+    const stall = result.stall;
+    return res.status(201).json({
+      ok: true,
+      role: 'owner',
+      locked: result.locked,
+      licenseStatus: result.licenseStatus,
+      trialStartDate: result.trialStartDate,
+      licenseExpiryDate: result.licenseExpiryDate,
+      remainingDays: result.remainingDays,
+      stall: {
+        stall_id: stall.stall_id,
+        shop_name: stall.shop_name,
+        owner_phone: stall.owner_phone,
+        owner_pin: stall.owner_pin,
+        cashier_pin: stall.cashier_pin,
+        device_id: stall.device_id,
+        trial_start_date: stall.trial_start_date,
+        license_status: stall.license_status,
+        license_expires_at: stall.license_expires_at,
+        menu_items: stall.menu_items || [],
+        shop_config: stall.shop_config || {}
+      }
+    });
+  } catch (err) {
+    console.error('[POST /api/auth/register] Error:', err.message);
     return res.status(500).json({ ok: false, error: err.message });
   }
 });
@@ -523,6 +654,7 @@ async function handlePresenceUpdate(req, res) {
       return res.json({
         ok: true,
         found: false,
+        deleted: true,
         is_online: false,
         app_status: 'off'
       });
