@@ -509,9 +509,6 @@ async function handlePresenceUpdate(req, res) {
           app_version: body.app_version || 'v0.8'
         };
 
-    if (!isGoingOff && (body.shop_name || body.shopName)) {
-      update.shop_name = body.shop_name || body.shopName;
-    }
     if (body.device_id || body.deviceId) {
       update.device_id = body.device_id || body.deviceId;
     }
@@ -522,11 +519,34 @@ async function handlePresenceUpdate(req, res) {
       { new: true }
     );
 
+    if (!updated) {
+      return res.json({
+        ok: true,
+        found: false,
+        is_online: false,
+        app_status: 'off'
+      });
+    }
+
+    const nowMs = now.getTime();
+    const expMs = updated.license_expires_at ? new Date(updated.license_expires_at).getTime() : null;
+    const isLifetime = updated.license_status === 'lifetime';
+    const isExpired = updated.license_status === 'expired' || (!isLifetime && expMs !== null && nowMs >= expMs);
+    const effectiveStatus = isExpired ? 'expired' : (updated.license_status || 'trial');
+
     return res.json({
       ok: true,
-      found: Boolean(updated),
-      is_online: updated ? updated.is_online : false,
-      app_status: updated ? updated.app_status : 'off'
+      found: true,
+      is_online: updated.is_online,
+      app_status: updated.app_status,
+      locked: isExpired,
+      licenseStatus: effectiveStatus,
+      licenseExpiryDate: expMs,
+      trialStartDate: updated.trial_start_date ? new Date(updated.trial_start_date).getTime() : null,
+      shopName: updated.shop_name,
+      ownerPhone: updated.owner_phone,
+      ownerPin: updated.owner_pin,
+      cashierPin: updated.cashier_pin
     });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
@@ -726,6 +746,7 @@ app.patch(['/api/stalls/:stallId', '/api/admin/stalls/:stallId'], async (req, re
       }
     }
     if (body.license_expires_at) updateFields.license_expires_at = new Date(body.license_expires_at);
+    if (body.trial_start_date) updateFields.trial_start_date = new Date(body.trial_start_date);
     if (body.shop_name) updateFields.shop_name = body.shop_name;
     if (body.owner_phone !== undefined) updateFields.owner_phone = body.owner_phone;
     if (body.owner_pin !== undefined) updateFields.owner_pin = body.owner_pin;

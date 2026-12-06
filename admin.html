@@ -525,7 +525,80 @@ body, header, main, div, section, table, tr, td, th, button, input, select, pre 
   </div>
 
   <!-- ====================================================================== -->
-  <!-- 9. MONGODB / VERCEL API INFO MODAL                                     -->
+  <!-- 9. CONTROL / MANAGE COUNTER MODAL                                      -->
+  <!-- ====================================================================== -->
+  <div id="manageModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-[var(--text-primary)]">Control Counter</h2>
+          <span id="manageStallBadge" class="text-xs font-medium px-2 py-0.5 rounded bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] tabular-nums">BD-0000</span>
+        </div>
+        <button onclick="closeManageModal()" aria-label="Close" class="h-7 w-7 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center justify-center transition">✕</button>
+      </div>
+
+      <form id="manageForm" onsubmit="event.preventDefault(); saveManageCounter();" class="space-y-3.5 text-xs">
+        <input type="hidden" id="manageStallId">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-[var(--text-muted)] mb-1">Shop Name</label>
+            <input type="text" id="manageShopName" required
+              class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-medium text-[var(--text-muted)] mb-1">Owner Phone</label>
+            <input type="text" id="manageOwnerPhone" placeholder="03001234567"
+              class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 tabular-nums text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-[var(--text-muted)] mb-1">Owner PIN</label>
+            <input type="text" id="manageOwnerPin" maxlength="4" required
+              class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 tabular-nums text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-medium text-[var(--text-muted)] mb-1">Cashier PIN</label>
+            <input type="text" id="manageCashierPin" maxlength="4" required
+              class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 tabular-nums text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium text-[var(--text-muted)] mb-1">Remote License Control</label>
+          <select id="manageLicenseAction"
+            class="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none">
+            <option value="keep">Keep Current License</option>
+            <option value="trial_7">Reset to 7-Day Trial</option>
+            <option value="active_30">Activate +30 Days</option>
+            <option value="active_365">Activate 1 Year</option>
+            <option value="lifetime">Activate Lifetime</option>
+            <option value="expired">Lock Counter Immediately</option>
+          </select>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+          <span>Device: <span id="manageDeviceId" class="text-[var(--text-primary)] tabular-nums">--</span></span>
+          <span>App: <span id="manageAppVersion" class="text-[var(--text-primary)]">--</span></span>
+        </div>
+
+        <div id="manageError" class="text-xs font-medium text-red-500 min-h-[1rem]"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
+          <button type="button" onclick="closeManageModal()" class="px-3.5 py-2 font-medium rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]">Cancel</button>
+          <button type="submit" id="manageSubmitBtn"
+            class="px-4 py-2 font-semibold rounded-lg bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 transition">
+            Push Changes to Counter
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- 10. MONGODB / VERCEL API INFO MODAL                                    -->
   <!-- ====================================================================== -->
   <div id="sqlModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="w-full max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl space-y-4">
@@ -1014,6 +1087,10 @@ function renderStallsTable() {
         <!-- Quick Actions -->
         <td class="py-3 px-4 text-right whitespace-nowrap">
           <div class="inline-flex items-center gap-1">
+            <button onclick="openManageModal('${escapeHtml(stall.stall_id)}')" title="Control Counter (Name, PINs, License)"
+              class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
+              Control
+            </button>
             <button onclick="extendStallLicense('${escapeHtml(stall.stall_id)}')" title="Extend +30 Days"
               class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-emerald-500/15 hover:text-emerald-500 text-[var(--text-primary)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
               +30d
@@ -1138,6 +1215,98 @@ async function cleanupDummyStalls() {
     }
   } catch (e) {
     showToast('Network error cleaning dummy stalls', '⚠️');
+  }
+}
+
+function openManageModal(stallId) {
+  const stall = stallsData.find(s => s.stall_id === stallId);
+  if (!stall) return;
+  document.getElementById('manageStallId').value = stall.stall_id;
+  document.getElementById('manageStallBadge').textContent = stall.stall_id;
+  document.getElementById('manageShopName').value = stall.shop_name || '';
+  document.getElementById('manageOwnerPhone').value = stall.owner_phone || '';
+  document.getElementById('manageOwnerPin').value = stall.owner_pin || '1234';
+  document.getElementById('manageCashierPin').value = stall.cashier_pin || '0000';
+  document.getElementById('manageLicenseAction').value = 'keep';
+  document.getElementById('manageDeviceId').textContent = stall.device_id || 'Unbound';
+  document.getElementById('manageAppVersion').textContent = stall.app_version || 'v0.8';
+  document.getElementById('manageError').textContent = '';
+  document.getElementById('manageModal').classList.remove('hidden');
+}
+
+function closeManageModal() {
+  const modal = document.getElementById('manageModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+async function saveManageCounter() {
+  const stallId = document.getElementById('manageStallId').value;
+  const shopName = document.getElementById('manageShopName').value.trim();
+  const ownerPhone = document.getElementById('manageOwnerPhone').value.trim();
+  const ownerPin = document.getElementById('manageOwnerPin').value.trim();
+  const cashierPin = document.getElementById('manageCashierPin').value.trim();
+  const licenseAction = document.getElementById('manageLicenseAction').value;
+  const errEl = document.getElementById('manageError');
+  const submitBtn = document.getElementById('manageSubmitBtn');
+
+  if (!shopName) {
+    errEl.textContent = 'Shop name is required.';
+    return;
+  }
+  if (!/^\d{4}$/.test(ownerPin) || !/^\d{4}$/.test(cashierPin)) {
+    errEl.textContent = 'Owner PIN and Cashier PIN must each be 4 digits.';
+    return;
+  }
+
+  const payload = {
+    shop_name: shopName,
+    owner_phone: ownerPhone,
+    owner_pin: ownerPin,
+    cashier_pin: cashierPin
+  };
+
+  const now = Date.now();
+  if (licenseAction === 'trial_7') {
+    payload.license_status = 'trial';
+    payload.trial_start_date = new Date(now).toISOString();
+    payload.license_expires_at = new Date(now + 7 * 86400000).toISOString();
+  } else if (licenseAction === 'active_30') {
+    payload.license_status = 'active';
+    payload.license_expires_at = new Date(now + 30 * 86400000).toISOString();
+  } else if (licenseAction === 'active_365') {
+    payload.license_status = 'active';
+    payload.license_expires_at = new Date(now + 365 * 86400000).toISOString();
+  } else if (licenseAction === 'lifetime') {
+    payload.license_status = 'lifetime';
+    payload.license_expires_at = new Date(4102444800000).toISOString();
+  } else if (licenseAction === 'expired') {
+    payload.license_status = 'expired';
+    payload.license_expires_at = new Date(now - 1000).toISOString();
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Saving...';
+  errEl.textContent = '';
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/stalls/${encodeURIComponent(stallId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      closeManageModal();
+      showToast(`Updated ${stallId} — syncing to live counter`, '');
+      fetchLiveFleetData();
+    } else {
+      const d = await res.json().catch(() => ({}));
+      errEl.textContent = d.message || 'Failed to update counter.';
+    }
+  } catch (e) {
+    errEl.textContent = 'Network error updating counter.';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Push Changes to Counter';
   }
 }
 
@@ -1399,6 +1568,7 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeOnboardingModal();
+      closeManageModal();
       closeJsonModal();
       closeQuickKeygenModal();
       closeSqlModal();

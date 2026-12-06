@@ -456,6 +456,10 @@ function renderStallsTable() {
         <!-- Quick Actions -->
         <td class="py-3 px-4 text-right whitespace-nowrap">
           <div class="inline-flex items-center gap-1">
+            <button onclick="openManageModal('${escapeHtml(stall.stall_id)}')" title="Control Counter (Name, PINs, License)"
+              class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
+              Control
+            </button>
             <button onclick="extendStallLicense('${escapeHtml(stall.stall_id)}')" title="Extend +30 Days"
               class="px-2 py-1 rounded-md bg-[var(--bg-surface-elevated)] hover:bg-emerald-500/15 hover:text-emerald-500 text-[var(--text-primary)] border border-[var(--border-subtle)] text-[11px] font-medium transition">
               +30d
@@ -580,6 +584,98 @@ async function cleanupDummyStalls() {
     }
   } catch (e) {
     showToast('Network error cleaning dummy stalls', '⚠️');
+  }
+}
+
+function openManageModal(stallId) {
+  const stall = stallsData.find(s => s.stall_id === stallId);
+  if (!stall) return;
+  document.getElementById('manageStallId').value = stall.stall_id;
+  document.getElementById('manageStallBadge').textContent = stall.stall_id;
+  document.getElementById('manageShopName').value = stall.shop_name || '';
+  document.getElementById('manageOwnerPhone').value = stall.owner_phone || '';
+  document.getElementById('manageOwnerPin').value = stall.owner_pin || '1234';
+  document.getElementById('manageCashierPin').value = stall.cashier_pin || '0000';
+  document.getElementById('manageLicenseAction').value = 'keep';
+  document.getElementById('manageDeviceId').textContent = stall.device_id || 'Unbound';
+  document.getElementById('manageAppVersion').textContent = stall.app_version || 'v0.8';
+  document.getElementById('manageError').textContent = '';
+  document.getElementById('manageModal').classList.remove('hidden');
+}
+
+function closeManageModal() {
+  const modal = document.getElementById('manageModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+async function saveManageCounter() {
+  const stallId = document.getElementById('manageStallId').value;
+  const shopName = document.getElementById('manageShopName').value.trim();
+  const ownerPhone = document.getElementById('manageOwnerPhone').value.trim();
+  const ownerPin = document.getElementById('manageOwnerPin').value.trim();
+  const cashierPin = document.getElementById('manageCashierPin').value.trim();
+  const licenseAction = document.getElementById('manageLicenseAction').value;
+  const errEl = document.getElementById('manageError');
+  const submitBtn = document.getElementById('manageSubmitBtn');
+
+  if (!shopName) {
+    errEl.textContent = 'Shop name is required.';
+    return;
+  }
+  if (!/^\d{4}$/.test(ownerPin) || !/^\d{4}$/.test(cashierPin)) {
+    errEl.textContent = 'Owner PIN and Cashier PIN must each be 4 digits.';
+    return;
+  }
+
+  const payload = {
+    shop_name: shopName,
+    owner_phone: ownerPhone,
+    owner_pin: ownerPin,
+    cashier_pin: cashierPin
+  };
+
+  const now = Date.now();
+  if (licenseAction === 'trial_7') {
+    payload.license_status = 'trial';
+    payload.trial_start_date = new Date(now).toISOString();
+    payload.license_expires_at = new Date(now + 7 * 86400000).toISOString();
+  } else if (licenseAction === 'active_30') {
+    payload.license_status = 'active';
+    payload.license_expires_at = new Date(now + 30 * 86400000).toISOString();
+  } else if (licenseAction === 'active_365') {
+    payload.license_status = 'active';
+    payload.license_expires_at = new Date(now + 365 * 86400000).toISOString();
+  } else if (licenseAction === 'lifetime') {
+    payload.license_status = 'lifetime';
+    payload.license_expires_at = new Date(4102444800000).toISOString();
+  } else if (licenseAction === 'expired') {
+    payload.license_status = 'expired';
+    payload.license_expires_at = new Date(now - 1000).toISOString();
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Saving...';
+  errEl.textContent = '';
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/stalls/${encodeURIComponent(stallId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      closeManageModal();
+      showToast(`Updated ${stallId} — syncing to live counter`, '');
+      fetchLiveFleetData();
+    } else {
+      const d = await res.json().catch(() => ({}));
+      errEl.textContent = d.message || 'Failed to update counter.';
+    }
+  } catch (e) {
+    errEl.textContent = 'Network error updating counter.';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Push Changes to Counter';
   }
 }
 
@@ -841,6 +937,7 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeOnboardingModal();
+      closeManageModal();
       closeJsonModal();
       closeQuickKeygenModal();
       closeSqlModal();

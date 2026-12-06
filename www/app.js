@@ -2989,7 +2989,6 @@ function sendAppPresence(isOn = true, useBeacon = false) {
 
     const payload = {
       stall_id: stallId,
-      shop_name: (shopConfig && shopConfig.shopName) ? shopConfig.shopName : 'Student Burger',
       device_id: localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '',
       is_online: Boolean(isOn),
       app_status: isOn ? 'on' : 'off',
@@ -3010,7 +3009,55 @@ function sendAppPresence(isOn = true, useBeacon = false) {
       headers: { 'Content-Type': 'application/json' },
       body: jsonStr,
       keepalive: true
-    }).catch(() => null);
+    })
+      .then((res) => (res && res.ok ? res.json() : null))
+      .then((data) => {
+        if (!isOn || !data || !data.ok || !data.found) return;
+
+        // Live remote control sync from Admin Portal (Lock / +30d / Shop Name / PINs)
+        let configChanged = false;
+        if (data.shopName && data.shopName !== shopConfig.shopName) {
+          shopConfig.shopName = data.shopName;
+          configChanged = true;
+        }
+        if (data.ownerPhone !== undefined && data.ownerPhone !== null && data.ownerPhone !== shopConfig.phone) {
+          shopConfig.phone = data.ownerPhone;
+          configChanged = true;
+        }
+        if (configChanged) {
+          saveShopConfigToStorage(true);
+        }
+        if (data.ownerPin && String(data.ownerPin).trim() !== getOwnerPin()) {
+          setOwnerPin(String(data.ownerPin).trim());
+        }
+        if (data.cashierPin) {
+          localStorage.setItem('bitedash_cashier_pin', String(data.cashierPin).trim());
+        }
+
+        if (typeof data.licenseExpiryDate === 'number' || data.licenseStatus) {
+          const current = getLicenseData();
+          const nextStatus = data.licenseStatus || (data.locked ? 'expired' : 'trial');
+          const nextExpiry = typeof data.licenseExpiryDate === 'number' ? data.licenseExpiryDate : current.licenseExpiryDate;
+          if (current.licenseStatus !== nextStatus || current.licenseExpiryDate !== nextExpiry) {
+            saveLicenseData({
+              stallId,
+              deviceId: localStorage.getItem(DEVICE_ID_STORAGE_KEY) || current.deviceId || '',
+              trialStartDate: typeof data.trialStartDate === 'number' ? data.trialStartDate : current.trialStartDate,
+              licenseExpiryDate: nextExpiry,
+              licenseStatus: nextStatus,
+              planLabel: nextStatus === 'lifetime'
+                ? 'Lifetime Pro License'
+                : nextStatus === 'active'
+                  ? 'Active Pro License'
+                  : data.locked
+                    ? 'Trial Expired'
+                    : '7-Day Free Trial'
+            });
+            enforceLicenseLockUI();
+          }
+        }
+      })
+      .catch(() => null);
   } catch (e) {
     // Silent fail
   }
@@ -3458,6 +3505,25 @@ document.getElementById('licenseWhatsAppHelpBtn').addEventListener('click', () =
   const msg = `Assalam-o-Alaikum Hanzla Bhai! Please send BiteDash POS Activation Key.\n*Shop:* ${shopName}\n*Stall ID:* ${stallId}`;
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
 });
+
+const licenseSwitchShopBtn = document.getElementById('licenseSwitchShopBtn');
+if (licenseSwitchShopBtn) {
+  licenseSwitchShopBtn.addEventListener('click', () => {
+    sendAppPresence(false, true);
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    const loginOverlay = document.getElementById('loginGatewayOverlay');
+    if (loginOverlay) {
+      loginOverlay.classList.remove('hidden');
+      const codeInput = document.getElementById('loginShopCodeInput');
+      const pinInput = document.getElementById('loginPinInput');
+      const errEl = document.getElementById('loginErrorMsg');
+      if (codeInput) codeInput.value = '';
+      if (pinInput) pinInput.value = '';
+      if (errEl) errEl.textContent = '';
+      if (codeInput) setTimeout(() => codeInput.focus(), 100);
+    }
+  });
+}
 
 // Expense Modal Listeners (RBAC: Cashier can create, only Owner can delete)
 document.getElementById('openExpenseModalBtn').addEventListener('click', openExpenseModal);
