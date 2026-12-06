@@ -858,7 +858,7 @@ async function submitOnboardStall() {
       trial_start_date: trialStartDate,
       license_status: licenseStatus,
       license_expires_at: expiryDate,
-      app_version: 'v0.9'
+      app_version: 'v0.10'
     };
 
     const res = await fetch(`${API_BASE_URL}/api/stalls`, {

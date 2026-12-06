@@ -3438,7 +3438,7 @@ function sendAppPresence(isOn = true, useBeacon = false) {
       device_id: localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '',
       is_online: Boolean(isOn),
       app_status: isOn ? 'on' : 'off',
-      app_version: 'v0.9'
+      app_version: 'v0.10'
     };
 
     const url = `${API_BASE_URL}/api/stalls/presence`;
