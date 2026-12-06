@@ -1,6 +1,6 @@
 {
   "appId": "com.artisangrill.pos",
-  "appName": "Artisan POS",
+  "appName": "BiteDash POS",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
